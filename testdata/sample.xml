@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+	<company>
+		<name>ACME Corporation</name>
+		<employees>
+			<employee id="1" department="Engineering">
+				<name>John Doe</name>
+				<email>john@acme.com</email>
+				<position>Senior Engineer</position>
+				<salary>120000</salary>
+			</employee>
+			<employee id="2" department="Sales">
+				<name>Jane Smith</name>
+				<email>jane@acme.com</email>
+				<position>Sales Manager</position>
+				<salary>95000</salary>
+			</employee>
+			<employee id="3" department="Engineering">
+				<name>Bob Johnson</name>
+				<email>bob@acme.com</email>
+				<position>Junior Engineer</position>
+				<salary>75000</salary>
+			</employee>
+		</employees>
+		<projects>
+			<project>
+				<name>Project Alpha</name>
+				<status>Active</status>
+				<budget>500000</budget>
+			</project>
+			<project>
+				<name>Project Beta</name>
+				<status>Planning</status>
+				<budget>750000</budget>
+			</project>
+		</projects>
+	</company>
+</root>

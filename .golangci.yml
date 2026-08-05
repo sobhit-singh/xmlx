@@ -1,0 +1,28 @@
+run:
+  timeout: 5m
+  skip-dirs:
+    - vendor
+
+linters:
+  enable:
+    - errcheck
+    - gocritic
+    - gofmt
+    - govet
+    - ineffassign
+    - misspell
+    - revive
+    - unconvert
+    - unused
+    - whitespace
+    - staticcheck
+    - bodyclose
+    - noctx
+    - gosimple
+    - stylecheck
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - gocritic
