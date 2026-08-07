@@ -6,20 +6,31 @@
 <title>404 — xmlx</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="hero" style="min-height:70vh;display:flex;align-items:center;justify-content:center">
+
+<div class="bg-blobs" aria-hidden="true">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+</div>
+<div class="bg-scan" aria-hidden="true"></div>
+
+<div class="hero" style="min-height:100vh;display:flex;align-items:center;justify-content:center">
   <div class="hero-inner">
-    <p class="badge">404 · element not found</p>
-    <h1 style="font-size:clamp(48px,10vw,90px)">xmlx</h1>
+    <p class="badge"><span class="dot-live" aria-hidden="true"></span> 404 · element not found</p>
+    <h1 class="wordmark" style="font-size:clamp(56px,11vw,110px)">xmlx</h1>
     <p class="tagline">This page was <em>pruned</em>.</p>
     <p class="sub">The document you're looking for doesn't exist here.<br>Try the root of the document tree instead.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="./">Back to homepage</a>
-      <a class="btn btn-ghost" href="https://github.com/sobhit-singh/xmlx">GitHub ↗</a>
+      <a class="btn btn-primary" href="./">$ cd ~</a>
+      <a class="btn btn-ghost" href="https://github.com/sobhit-singh/xmlx">github ↗</a>
     </div>
   </div>
 </div>
+
 </body>
 </html>

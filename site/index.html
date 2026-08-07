@@ -10,173 +10,292 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sobhit-singh.github.io/xmlx/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
+<div class="bg-blobs" aria-hidden="true">
+  <div class="blob blob-a"></div>
+  <div class="blob blob-b"></div>
+  <div class="blob blob-c"></div>
+</div>
+<div class="bg-scan" aria-hidden="true"></div>
+
 <nav class="nav">
   <a class="logo" href="#top">
-    <span class="logo-mark">&lt;/&gt;</span>
+    <span class="logo-mark" aria-hidden="true">&lt;/&gt;</span>
     <span class="logo-name">xmlx</span>
+    <span class="logo-caret" aria-hidden="true">▍</span>
   </a>
   <div class="nav-links">
-    <a href="#features">Features</a>
-    <a href="#demo">Demo</a>
-    <a href="#install">Install</a>
-    <a href="#commands">Commands</a>
-    <a class="nav-gh" href="https://github.com/sobhit-singh/xmlx">GitHub ↗</a>
+    <a href="#features">features</a>
+    <a href="#demo">demo</a>
+    <a href="#install">install</a>
+    <a href="#commands">commands</a>
+    <a class="btn btn-ghost btn-sm" href="https://github.com/sobhit-singh/xmlx">github ↗</a>
   </div>
 </nav>
 
 <header id="top" class="hero">
-  <div class="hero-bg" aria-hidden="true">
-    <span class="tag-l tag-r">&lt;xmlx&gt;</span>
-    <span class="tag-l">&lt;binary&gt;</span>
-    <span class="tag-r">self-contained</span>
-    <span class="tag-r tag-accent">no runtime</span>
-  </div>
   <div class="hero-inner">
-    <p class="badge">v0.3.1 &nbsp;·&nbsp; MIT &nbsp;·&nbsp; Go 1.22 &nbsp;·&nbsp; one binary</p>
-    <h1>xmlx</h1>
-    <p class="tagline">The XML <em>Swiss-Army Knife</em> for your terminal.</p>
-    <p class="sub">Format, validate, query, diff, convert and explore XML —<br>fast, deterministic, and it fits in a single static binary.</p>
+    <p class="badge"><span class="dot-live" aria-hidden="true"></span> v0.3.1 · mit · go 1.22 · one binary · zero runtime</p>
+    <h1 class="wordmark">xmlx</h1>
+    <p class="tagline">The XML <em>swiss-army knife</em> for your terminal.</p>
+    <p class="sub">Format, validate, query, diff, convert and explore XML —<br>fast, deterministic, dependency-free.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#install">Install</a>
-      <a class="btn btn-ghost" href="#demo">See it in action</a>
+      <a class="btn btn-primary" href="#install">$ go install …</a>
+      <a class="btn btn-ghost" href="#demo">watch it run</a>
     </div>
   </div>
-  <div class="terminal-wrap">
+
+  <div class="terminal-frame" id="hero-frame">
     <div class="terminal" id="hero-terminal">
       <div class="terminal-bar">
         <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-        <span class="terminal-title">xmlx — demo</span>
+        <span class="terminal-title">xmlx@latest — interactive session</span>
+        <span class="terminal-tag">bash</span>
       </div>
-      <div class="terminal-body"><div id="term-history"></div><div><span class="prompt">$ </span><span id="type-line"></span><span class="cursor">&nbsp;</span></div></div>
+      <div class="terminal-body">
+        <div id="term-history"></div>
+        <div><span class="prompt">$ </span><span id="type-line"></span><span class="cursor" aria-hidden="true">&nbsp;</span></div>
+      </div>
     </div>
+    <div class="terminal-glow" aria-hidden="true"></div>
   </div>
+
+  <ul class="stat-strip" aria-label="project stats">
+    <li><span class="stat-num">16</span> commands</li>
+    <li class="stat-sep" aria-hidden="true">│</li>
+    <li><span class="stat-num">1</span> binary</li>
+    <li class="stat-sep" aria-hidden="true">│</li>
+    <li><span class="stat-num">0</span> runtime</li>
+    <li class="stat-sep" aria-hidden="true">│</li>
+    <li><span class="stat-num">6</span> platforms</li>
+    <li class="stat-sep" aria-hidden="true">│</li>
+    <li><span class="stat-num">85%</span> test coverage</li>
+  </ul>
 </header>
 
 <main>
 <section id="features" class="section">
-  <h2 class="section-title">One binary, <span class="accent">every tool</span> you need</h2>
-  <p class="section-sub">No runtime, no daemon, no lock-in. Just a single <code>xmlx</code> executable.</p>
-  <div class="grid">
-    <article class="card reveal">
-      <div class="card-icon">§</div>
-      <h3>format</h3>
-      <p>Re-indent, normalize and pretty-print any XML file in one command.</p>
+  <h2 class="section-title"><span class="cmt">//</span> what it does</h2>
+  <p class="section-sub">Every card below is a real command. No bloat, no config files, no ceremony.</p>
+
+  <div class="bento">
+    <article class="cell cell-xpath reveal">
+      <div class="cell-head">
+        <span class="cell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8.5 11h5M11 8.5v5"/></svg>
+        </span>
+        <div><h3>xpath</h3><p class="cell-sub">Full XPath 1.0 — namespaces, attributes, functions, text().</p></div>
+      </div>
+      <div class="mini-term">
+        <div class="mini-term-body"><span class="prompt">$ </span>xmlx xpath -e <span class="t-string">'//line[price &gt; 100]/name'</span> invoice.xml</div>
+        <div class="mini-term-out"><span class="t-out">Quantum Drone X</span></div>
+        <div class="mini-term-out"><span class="t-out">Grav Generator</span></div>
+        <div class="mini-term-out"><span class="t-dim">3 matches in 2 ms</span></div>
+      </div>
     </article>
-    <article class="card reveal">
-      <div class="card-icon">✓</div>
-      <h3>validate</h3>
-      <p>Well-formedness, batch mode, and full <strong>DTD</strong> validation — internal subsets and external grammars.</p>
+
+    <article class="cell reveal">
+      <div class="cell-head">
+        <span class="cell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5c0 4.6 3.2 8.6 7.5 10 4.3-1.4 7.5-5.4 7.5-10V6L12 3z"/><path d="m9.2 12 2 2 3.6-4"/></svg>
+        </span>
+        <div><h3>validate</h3><p class="cell-sub">Well-formed + full DTD: internal subsets, external grammars, batch mode.</p></div>
+      </div>
+      <div class="mini-term">
+        <div class="mini-term-body"><span class="prompt">$ </span>xmlx validate --strict --dtd schema.dtd *.xml</div>
+        <div class="mini-term-out"><span class="t-ok">✔ 12 files: valid (5 rules)</span></div>
+      </div>
     </article>
-    <article class="card reveal">
-      <div class="card-icon">⌕</div>
-      <h3>xpath</h3>
-      <p>Live XPath 1.0 queries with namespaces, attributes, functions and text selection.</p>
+
+    <article class="cell reveal">
+      <div class="cell-head">
+        <span class="cell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4 3 8l5 4"/><path d="M8 20 3 16l5-4"/><path d="M14 4h7v16h-7"/></svg>
+        </span>
+        <div><h3>format</h3><p class="cell-sub">Pretty-print, indent, normalize — byte-stable output.</p></div>
+      </div>
+      <div class="mini-term">
+        <div class="mini-term-body"><span class="prompt">$ </span>xmlx format --indent 2 f.xml</div>
+        <div class="mini-term-out"><span class="t-dim">&lt;root&gt;</span></div>
+        <div class="mini-term-out"><span class="t-dim">&nbsp;&nbsp;&lt;item /&gt;</span></div>
+      </div>
     </article>
-    <article class="card reveal">
-      <div class="card-icon">≈</div>
-      <h3>diff</h3>
-      <p>Semantic comparison that ignores formatting noise. Unified, side-by-side or JSON.</p>
+
+    <article class="cell cell-diff reveal">
+      <div class="cell-head">
+        <span class="cell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M7 9h-1M7 13h-1M7 17h-1M17 9h-1M17 13h-1M17 17h-1"/></svg>
+        </span>
+        <div><h3>diff</h3><p class="cell-sub">Semantic, whitespace-blind. Unified, side-by-side or JSON.</p></div>
+      </div>
+      <div class="mini-term">
+        <div class="mini-term-row"><span class="t-del">- &lt;price&gt;99.00&lt;/price&gt;</span></div>
+        <div class="mini-term-row"><span class="t-add">+ &lt;price&gt;129.00&lt;/price&gt;</span></div>
+        <div class="mini-term-body"><span class="prompt">$ </span>xmlx diff --format unified a.xml b.xml</div>
+      </div>
     </article>
-    <article class="card reveal">
-      <div class="card-icon">⇄</div>
-      <h3>convert</h3>
-      <p>XML ↔ JSON, YAML and CSV with a well-defined, lossless convention.</p>
+
+    <article class="cell reveal">
+      <div class="cell-head">
+        <span class="cell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M4 17v3h16v-3"/><path d="M4 4l-2 4M20 4l2 4M4 20l-2-4M20 20l2-4"/><path d="M9 12h6"/></svg>
+        </span>
+        <div><h3>convert</h3><p class="cell-sub">XML ↔ JSON, YAML, CSV. Lossless, documented convention.</p></div>
+      </div>
+      <div class="mini-term">
+        <div class="mini-term-body"><span class="prompt">$ </span>xmlx convert f.xml f.json</div>
+        <div class="mini-term-out"><span class="t-ok">✔ 1.2 KB → 812 B</span></div>
+      </div>
     </article>
-    <article class="card reveal">
-      <div class="card-icon">✂</div>
-      <h3>transform</h3>
-      <p>Extract, split, merge and clean documents — pure data plumbing, zero config.</p>
+
+    <article class="cell reveal">
+      <div class="cell-head">
+        <span class="cell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 3 6l3 3"/><path d="M18 3l3 3-3 3"/><path d="M6 21l-3-3 3-3"/><path d="M18 21l3-3-3-3"/><path d="M12 3v18M3 12h18"/></svg>
+        </span>
+        <div><h3>transform</h3><p class="cell-sub">extract · split · merge · clean — data plumbing, zero config.</p></div>
+      </div>
+      <div class="mini-term">
+        <div class="mini-term-body"><span class="prompt">$ </span>xmlx split --chunks 4 big.xml</div>
+        <div class="mini-term-out"><span class="t-out">big-1.xml … big-4.xml</span></div>
+      </div>
     </article>
-    <article class="card reveal">
-      <div class="card-icon">⌕</div>
-      <h3>search</h3>
-      <p>Grep for XML: recursive, glob-aware, case-insensitive matching across files.</p>
+
+    <article class="cell reveal">
+      <div class="cell-head">
+        <span class="cell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><circle cx="14" cy="13" r="3.2"/></svg>
+        </span>
+        <div><h3>search</h3><p class="cell-sub">Grep for XML: recursive, glob-aware, case-insensitive.</p></div>
+      </div>
+      <div class="mini-term">
+        <div class="mini-term-body"><span class="prompt">$ </span>xmlx search --recursive -e <span class="t-string">'//error'</span> ./</div>
+        <div class="mini-term-out"><span class="t-out">logs/a.xml:12</span></div>
+      </div>
     </article>
-    <article class="card reveal">
-      <div class="card-icon">▤</div>
-      <h3>tui</h3>
-      <p>A full terminal explorer: tree navigation, live XPath, search, file browser and an interactive diff viewer.</p>
+
+    <article class="cell cell-tui reveal">
+      <div class="cell-head">
+        <span class="cell-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 7h.01M10 7h.01"/><path d="m8 13 2 2-2 2"/><path d="M13 17h4"/></svg>
+        </span>
+        <div><h3>tui</h3><p class="cell-sub">Explorer, live XPath bar, search, file browser — and a side-by-side diff viewer.</p></div>
+      </div>
+      <div class="mini-term mini-term-tree">
+        <div class="mini-term-body">
+          <span class="prompt">$ </span>xmlx tui invoice.xml<br>
+          <span class="t-dim">▾ root</span><br>
+          <span class="t-dim">&nbsp;&nbsp;├─ customer</span><br>
+          <span class="t-dim">&nbsp;&nbsp;├─ line</span> <span class="t-hl">×3</span><br>
+          <span class="t-dim">&nbsp;&nbsp;└─ payment</span>
+        </div>
+      </div>
     </article>
   </div>
 </section>
 
 <section id="demo" class="section section-dark">
-  <h2 class="section-title">Feels like <span class="accent">home</span> in your terminal</h2>
+  <h2 class="section-title"><span class="cmt">//</span> feels like home</h2>
+  <p class="section-sub">No menus, no wizards. Type, get answers, pipe onward.</p>
   <div class="terminal-wrap">
-    <div class="terminal">
+    <div class="terminal terminal-wide">
       <div class="terminal-bar">
         <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-        <span class="terminal-title">~/projects — xmlx</span>
+        <span class="terminal-title">~/projects/invoices — xmlx</span>
+        <span class="terminal-tag">zsh</span>
       </div>
-      <pre class="terminal-body"><span class="prompt">$ </span>xmlx format --indent 2 invoice.xml
-<span class="ok">✔ formatted invoice.xml (1.2 KB)</span>
-<span class="prompt">$ </span>xmlx validate --strict --dtd schema.dtd invoice.xml
-<span class="ok">✔ invoice.xml: valid (5 rules checked)</span>
-<span class="prompt">$ </span>xmlx xpath -e '//line[price &gt; 100]/name' invoice.xml
-<span class="out">Quantum Drone X</span>
-<span class="out">Grav Generator</span>
-<span class="prompt">$ </span>xmlx diff old.xml new.xml
-<span class="prompt">$ </span>xmlx tui --diff old.xml new.xml
-<span class="out">[interactive side-by-side diff]</span>
-<span class="prompt">$ </span>xmlx convert invoice.xml invoice.json
-<span class="ok">✔ converted invoice.xml → invoice.json</span></pre>
+      <div class="terminal-body">
+        <div><span class="prompt">$ </span>xmlx format --indent 2 invoice.xml</div>
+        <div class="t-ok">✔ formatted invoice.xml (1.2 KB)</div>
+        <div><span class="prompt">$ </span>xmlx validate --strict --dtd schema.dtd invoice.xml</div>
+        <div class="t-ok">✔ invoice.xml: valid — 5 rules checked</div>
+        <div><span class="prompt">$ </span>xmlx xpath -e <span class="t-string">'//line[price &gt; 100]/name'</span> invoice.xml</div>
+        <div class="t-out">Quantum Drone X</div>
+        <div class="t-out">Grav Generator</div>
+        <div><span class="prompt">$ </span>xmlx diff old.xml new.xml</div>
+        <div class="t-dim">(identical after canonicalization — semantics match)</div>
+        <div><span class="prompt">$ </span>xmlx convert invoice.xml invoice.json</div>
+        <div class="t-ok">✔ converted invoice.xml → invoice.json</div>
+        <div><span class="prompt">$ </span>xmlx tree .</div>
+        <div class="t-dim">invoice.xml ── 42 elements · depth 5</div>
+      </div>
     </div>
   </div>
 </section>
 
 <section id="install" class="section">
-  <h2 class="section-title">Install in <span class="accent">seconds</span></h2>
+  <h2 class="section-title"><span class="cmt">//</span> install</h2>
+  <p class="section-sub">One binary, no runtime, no PATH games. Pick your lane.</p>
   <div class="tabs">
     <button class="tab active" data-tab="go">go install</button>
     <button class="tab" data-tab="binaries">binaries</button>
     <button class="tab" data-tab="source">from source</button>
   </div>
   <div class="tab-panel active" id="tab-go">
-    <pre class="code"><span class="prompt">$ </span>go install github.com/sobhit-singh/xmlx/cmd/xmlx@latest
-<span class="prompt">$ </span>xmlx --version
-<span class="out">xmlx version 0.3.1</span></pre>
+    <div class="code-block">
+      <div class="code-line"><span class="prompt">$ </span>go install github.com/sobhit-singh/xmlx/cmd/xmlx@latest</div>
+      <div class="code-line"><span class="prompt">$ </span>xmlx --version</div>
+      <div class="code-line t-out">xmlx version 0.3.1</div>
+    </div>
   </div>
   <div class="tab-panel" id="tab-binaries">
-    <pre class="code"><span class="prompt">$ </span># download xmlx for your platform from the latest release
-<span class="prompt">$ </span># linux / mac / windows × amd64 / arm64 — no runtime required
-<span class="prompt">$ </span>curl -sSLo xmlx.tar.gz \
-    https://github.com/sobhit-singh/xmlx/releases/latest/download/xmlx_linux_amd64.tar.gz
-<span class="prompt">$ </span>tar xzf xmlx.tar.gz && sudo mv xmlx /usr/local/bin/</pre>
+    <div class="code-block">
+      <div class="code-line t-dim"># linux / mac / windows × amd64 / arm64 — no runtime required</div>
+      <div class="code-line"><span class="prompt">$ </span>curl -sSLo xmlx.tar.gz <span class="t-dim">\</span></div>
+      <div class="code-line">&nbsp;&nbsp;&nbsp;&nbsp;https://github.com/sobhit-singh/xmlx/releases/latest/download/xmlx_linux_amd64.tar.gz</div>
+      <div class="code-line"><span class="prompt">$ </span>tar xzf xmlx.tar.gz <span class="t-ok">&amp;&amp;</span> sudo mv xmlx /usr/local/bin/</div>
+    </div>
   </div>
   <div class="tab-panel" id="tab-source">
-    <pre class="code"><span class="prompt">$ </span>git clone https://github.com/sobhit-singh/xmlx.git
-<span class="prompt">$ </span>cd xmlx && make build
-<span class="prompt">$ </span>./bin/xmlx --help</pre>
+    <div class="code-block">
+      <div class="code-line"><span class="prompt">$ </span>git clone https://github.com/sobhit-singh/xmlx.git <span class="t-dim">&amp;&amp;</span> cd xmlx</div>
+      <div class="code-line"><span class="prompt">$ </span>make build <span class="t-dim"># or: go build -o bin/xmlx ./cmd/xmlx</span></div>
+      <div class="code-line"><span class="prompt">$ </span>./bin/xmlx --help</div>
+    </div>
   </div>
 </section>
 
 <section id="commands" class="section section-dark">
-  <h2 class="section-title">Every command, <span class="accent">one binary</span></h2>
-  <div class="cmd-grid">
-    <div class="cmd"><code>format</code><span>pretty-print &amp; normalize</span></div>
-    <div class="cmd"><code>minify</code><span>strip everything optional</span></div>
-    <div class="cmd"><code>validate</code><span>well-formed + DTD, batch</span></div>
-    <div class="cmd"><code>stats</code><span>nodes, depth, namespaces</span></div>
-    <div class="cmd"><code>tree</code><span>ASCII tree view</span></div>
-    <div class="cmd"><code>xpath</code><span>XPath 1.0 queries</span></div>
-    <div class="cmd"><code>search</code><span>recursive file search</span></div>
-    <div class="cmd"><code>diff</code><span>semantic, 3 formats</span></div>
-    <div class="cmd"><code>inspect</code><span>structure introspection</span></div>
-    <div class="cmd"><code>convert</code><span>JSON / YAML / CSV</span></div>
-    <div class="cmd"><code>extract</code><span>pull XPath matches out</span></div>
-    <div class="cmd"><code>split</code><span>chunk into N files</span></div>
-    <div class="cmd"><code>merge</code><span>combine documents</span></div>
-    <div class="cmd"><code>clean</code><span>empty nodes, sort attrs</span></div>
-    <div class="cmd"><code>tui</code><span>explorer + diff viewer</span></div>
-    <div class="cmd cmd-links"><code>docs ↗</code><span>read the documentation</span></div>
+  <h2 class="section-title"><span class="cmt">//</span> every command, one binary</h2>
+  <p class="section-sub">The complete surface. Nothing hidden behind flags you'll never find.</p>
+  <div class="cmd-list">
+    <div class="cmd-row"><code>format</code><span>pretty-print &amp; normalize</span></div>
+    <div class="cmd-row"><code>minify</code><span>strip everything optional</span></div>
+    <div class="cmd-row"><code>validate</code><span>well-formed + DTD, batch mode</span></div>
+    <div class="cmd-row"><code>stats</code><span>nodes, depth, namespaces</span></div>
+    <div class="cmd-row"><code>tree</code><span>ASCII tree view</span></div>
+    <div class="cmd-row"><code>xpath</code><span>XPath 1.0 queries</span></div>
+    <div class="cmd-row"><code>search</code><span>recursive file search</span></div>
+    <div class="cmd-row"><code>diff</code><span>semantic, 3 formats</span></div>
+    <div class="cmd-row"><code>inspect</code><span>structure introspection</span></div>
+    <div class="cmd-row"><code>convert</code><span>JSON / YAML / CSV</span></div>
+    <div class="cmd-row"><code>extract</code><span>pull XPath matches out</span></div>
+    <div class="cmd-row"><code>split</code><span>chunk into N files</span></div>
+    <div class="cmd-row"><code>merge</code><span>combine documents</span></div>
+    <div class="cmd-row"><code>clean</code><span>empty nodes, sorted attrs</span></div>
+    <div class="cmd-row"><code>tui</code><span>explorer + diff viewer</span></div>
+    <div class="cmd-row"><code>version</code><span>build info, go version</span></div>
   </div>
   <div class="center">
-    <a class="btn btn-ghost" href="https://github.com/sobhit-singh/xmlx/blob/master/docs/CLI_REFERENCE.md">Full CLI reference</a>
-    <a class="btn btn-ghost" href="https://github.com/sobhit-singh/xmlx">Source on GitHub</a>
+    <a class="btn btn-ghost" href="https://github.com/sobhit-singh/xmlx/blob/master/docs/CLI_REFERENCE.md">full CLI reference</a>
+    <a class="btn btn-primary" href="https://github.com/sobhit-singh/xmlx">source on github</a>
+  </div>
+</section>
+
+<section class="section cta-band">
+  <div class="cta-inner">
+    <p class="cta-label">// ready when you are</p>
+    <h2 class="cta-title">One command<br>away from <span class="accent-glow">clean XML</span>.</h2>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#install">$ go install …</a>
+      <a class="btn btn-ghost" href="https://github.com/sobhit-singh/xmlx">github ↗</a>
+    </div>
   </div>
 </section>
 </main>
@@ -184,27 +303,28 @@
 <footer class="footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <span class="logo-mark">&lt;/&gt;</span> xmlx
-      <p class="footer-note">A single-binary XML toolkit for developers. Built with Go, BubbleTea and a healthy distrust of dependencies.</p>
+      <span class="logo-mark" aria-hidden="true">&lt;/&gt;</span>
+      <span class="logo-name">xmlx</span>
+      <p class="footer-note">A single-binary XML toolkit for developers.<br>Built with Go, BubbleTea and a healthy distrust of dependencies.</p>
     </div>
     <div class="footer-col">
-      <h4>Project</h4>
-      <a href="https://github.com/sobhit-singh/xmlx">GitHub</a>
-      <a href="https://github.com/sobhit-singh/xmlx/releases">Releases</a>
-      <a href="https://github.com/sobhit-singh/xmlx/issues">Issues</a>
+      <h4>// project</h4>
+      <a href="https://github.com/sobhit-singh/xmlx">github</a>
+      <a href="https://github.com/sobhit-singh/xmlx/releases">releases</a>
+      <a href="https://github.com/sobhit-singh/xmlx/issues">issues</a>
     </div>
     <div class="footer-col">
-      <h4>Docs</h4>
-      <a href="https://github.com/sobhit-singh/xmlx/blob/master/README.md">README</a>
-      <a href="https://github.com/sobhit-singh/xmlx/blob/master/docs/CLI_REFERENCE.md">CLI reference</a>
-      <a href="https://github.com/sobhit-singh/xmlx/blob/master/ROADMAP.md">Roadmap</a>
+      <h4>// docs</h4>
+      <a href="https://github.com/sobhit-singh/xmlx/blob/master/README.md">readme</a>
+      <a href="https://github.com/sobhit-singh/xmlx/blob/master/docs/CLI_REFERENCE.md">cli reference</a>
+      <a href="https://github.com/sobhit-singh/xmlx/blob/master/ROADMAP.md">roadmap</a>
     </div>
     <div class="footer-col">
-      <h4>License</h4>
-      <p class="footer-note">MIT — use it, fork it, ship it.</p>
-      <p class="footer-note">© 2026 xmlx contributors</p>
+      <h4>// license</h4>
+      <p class="footer-note">MIT — use it, fork it, ship it.<br>© 2026 xmlx contributors</p>
     </div>
   </div>
+  <p class="footer-fine">crafted in a terminal, for terminals</p>
 </footer>
 
 <script src="app.js"></script>
