@@ -99,7 +99,7 @@ jobs:
             mv "$f.bin" "$base/$f"
             cp ../README.md ../LICENSE ../CHANGELOG.md "$base/"
             if [ "$os" = "windows" ]; then
-              powershell -Command "Compress-Archive -Path '$base' -DestinationPath '$base.zip'"
+              pwsh -Command "Compress-Archive -Path '$base' -DestinationPath '$base.zip'"
             else
               tar -czf "$base.tar.gz" "$base"
             fi
