@@ -4,7 +4,6 @@ import (
 	"encoding/xml"
 	"io"
 	"os"
-	"regexp"
 	"strings"
 	"time"
 
@@ -13,19 +12,7 @@ import (
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
-// Executor provides XML execution/analysis services
-type Executor struct {
-	parser parser.Parser
-}
-
-// NewExecutor creates a new executor
-func NewExecutor() *Executor {
-	return &Executor{
-		parser: parser.NewDefaultParser(),
-	}
-}
-
-var xmlDeclAttrRe = regexp.MustCompile(`(\w+)\s*=\s*"([^"]*)"`)
+const cdataMarker = "<![CDATA["
 
 // cdataScanner counts occurrences of "<![CDATA[" in a raw byte stream,
 // tracking the tail so markers split across read boundaries still count.
@@ -33,8 +20,6 @@ type cdataScanner struct {
 	count int
 	carry string
 }
-
-const cdataMarker = "<![CDATA["
 
 func (c *cdataScanner) Write(p []byte) (int, error) {
 	data := c.carry + string(p)
@@ -48,8 +33,8 @@ func (c *cdataScanner) Write(p []byte) (int, error) {
 	return len(p), nil
 }
 
-// GetStats analyzes an XML document and returns statistics
-func (e *Executor) GetStats(input io.Reader) (*models.XMLStats, error) {
+// GetStats analyzes an XML document and returns statistics.
+func GetStats(input io.Reader) (*models.XMLStats, error) {
 	start := time.Now()
 	stats := &models.XMLStats{}
 
@@ -99,7 +84,7 @@ func (e *Executor) GetStats(input io.Reader) (*models.XMLStats, error) {
 			stats.CommentCount++
 		case xml.ProcInst:
 			if t.Target == "xml" {
-				stats.Encoding = declAttr("encoding", string(t.Inst))
+				stats.Encoding = parser.DeclEncoding(string(t.Inst))
 				if stats.Encoding == "" {
 					stats.Encoding = "UTF-8"
 				}
@@ -116,37 +101,4 @@ func (e *Executor) GetStats(input io.Reader) (*models.XMLStats, error) {
 	stats.ParseTime = time.Since(start)
 
 	return stats, nil
-}
-
-// declAttr extracts a pseudo-attribute value from an XML declaration
-// (e.g. encoding="UTF-8" from `version="1.0" encoding="UTF-8"`).
-func declAttr(name, decl string) string {
-	for _, m := range xmlDeclAttrRe.FindAllStringSubmatch(decl, -1) {
-		if m[1] == name {
-			return m[2]
-		}
-	}
-	return ""
-}
-
-// CountNodes returns the count of nodes matching criteria
-func (e *Executor) CountNodes(input io.Reader) (int, error) {
-	decoder := parser.NewDecoder(input)
-	count := 0
-
-	for {
-		token, err := decoder.Token()
-		if err != nil && err != io.EOF {
-			return 0, errors.New(errors.ErrParseError, "failed to parse XML").WithContext(err.Error())
-		}
-		if err == io.EOF {
-			break
-		}
-
-		if _, ok := token.(xml.StartElement); ok {
-			count++
-		}
-	}
-
-	return count, nil
 }

@@ -43,6 +43,17 @@ bin/
 # Test artifacts
 testdata/output/
 
-#Miscellaneous
-*.bak
+# AI agents / assistants (context & data)
+.opencode/
+.agents/
+.claude/
+.cursor/
+.codex/
+.continue/
+.aider*
+.gemini/
+.copilot/
 .cortexkit/
+
+# Miscellaneous
+*.bak

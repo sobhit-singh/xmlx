@@ -11,14 +11,7 @@ import (
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
-// Parser defines the interface for parsing XML
-type Parser interface {
-	Parse(r io.Reader) (*models.XMLDocument, error)
-	ParseString(s string) (*models.XMLDocument, error)
-	ParseFile(path string) (*models.XMLDocument, error)
-}
-
-// DefaultParser implements the Parser interface using encoding/xml
+// DefaultParser parses XML using encoding/xml
 type DefaultParser struct{}
 
 // NewDefaultParser creates a new default parser
@@ -127,6 +120,17 @@ func resolvePrefix(e *models.Element, uri string) string {
 			if u == uri {
 				return prefix
 			}
+		}
+	}
+	return ""
+}
+
+// DeclEncoding extracts the encoding pseudo-attribute from an XML declaration
+// (e.g. encoding="UTF-8" from `version="1.0" encoding="UTF-8"`).
+func DeclEncoding(decl string) string {
+	for _, m := range xmlDeclAttrRe.FindAllStringSubmatch(decl, -1) {
+		if m[1] == "encoding" {
+			return m[2]
 		}
 	}
 	return ""

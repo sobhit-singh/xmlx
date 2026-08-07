@@ -11,10 +11,8 @@ A production-grade XML command-line toolkit has been successfully architected an
 xmlx/
 ├── cmd/xmlx/                 - CLI entry point (main.go)
 ├── internal/                 - Business logic (parser, formatter, validator, executor, output, errors)
-├── pkg/                      - Public APIs (models, logger, extensions)
+├── pkg/                      - Public APIs (models)
 ├── testdata/                 - Test fixtures
-├── examples/                 - Usage examples and scripts
-├── scripts/                  - Build and automation scripts
 ├── docs/                     - Complete documentation
 ├── .github/workflows/        - CI/CD pipeline
 ├── Makefile                  - Build automation
@@ -85,8 +83,6 @@ internal/search/search_test.go
 internal/diff/diff_test.go
 cmd/xmlx/commands/commands_test.go
 cmd/xmlx/commands/helpers_test.go
-pkg/extensions/extensions_test.go
-pkg/logger/logger_test.go
 ```
 
 ### 5. Documentation
@@ -101,14 +97,6 @@ pkg/logger/logger_test.go
 - ✅ ROADMAP.md - Feature roadmap
 - ✅ CHANGELOG.md - Version history
 - ✅ PROJECT_SUMMARY.md - This overview
-
-**Example Scripts:**
-```
-examples/validate_and_format.sh     - Workflow example
-examples/minify_batch.sh            - Batch processing
-examples/generate_stats_report.sh   - Report generation
-examples/ci_pipeline.sh             - CI/CD integration
-```
 
 ### 6. CI/CD Pipeline
 

@@ -44,8 +44,6 @@ Examples:
 				inputFile = args[0]
 			}
 
-			exec := executor.NewExecutor()
-
 			// Open input
 			var input *os.File
 			var err error
@@ -60,7 +58,7 @@ Examples:
 			}
 
 			// Get stats
-			stats, err := exec.GetStats(input)
+			stats, err := executor.GetStats(input)
 			if err != nil {
 				return fmt.Errorf("failed to get stats: %w", err)
 			}

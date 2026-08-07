@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/mattn/go-isatty"
-	"github.com/muesli/termenv"
 )
 
 // Enabled reports whether ANSI colors should be emitted on stdout.
@@ -23,13 +22,11 @@ func Enabled() bool {
 	return isatty.IsTerminal(os.Stdout.Fd())
 }
 
-var profile = termenv.ColorProfile()
-
 func color(code string, s string) string {
 	if !Enabled() {
 		return s
 	}
-	return termenv.String(s).Foreground(profile.Color(code)).String()
+	return "\x1b[38;5;" + code + "m" + s + "\x1b[0m"
 }
 
 // Dim renders s in faint style.
@@ -47,9 +44,6 @@ func Yellow(s string) string { return color("3", s) }
 // Cyan renders s in cyan.
 func Cyan(s string) string { return color("6", s) }
 
-// Blue renders s in blue.
-func Blue(s string) string { return color("4", s) }
-
 // Magenta renders s in magenta.
 func Magenta(s string) string { return color("5", s) }
 
@@ -58,7 +52,7 @@ func Bold(s string) string {
 	if !Enabled() {
 		return s
 	}
-	return termenv.String(s).Bold().String()
+	return "\x1b[1m" + s + "\x1b[0m"
 }
 
 // Duration formats a duration for display: <1ms, 12.4ms, 1.2s.
@@ -98,26 +92,4 @@ func Count(n int) string {
 		b.WriteRune(c)
 	}
 	return b.String()
-}
-
-// Bar renders a horizontal progress bar of width w filled to pct (0-1).
-func Bar(pct float64, w int) string {
-	if w < 1 {
-		return ""
-	}
-	filled := int(pct * float64(w))
-	if filled > w {
-		filled = w
-	}
-	if !Enabled() {
-		return strings.Repeat("#", filled) + strings.Repeat("-", w-filled)
-	}
-	f := termenv.String(strings.Repeat("█", filled))
-	rest := termenv.String(strings.Repeat("░", w-filled))
-	if pct >= 1 {
-		f = f.Foreground(profile.Color("2"))
-	} else {
-		f = f.Foreground(profile.Color("6"))
-	}
-	return f.String() + rest.Faint().String()
 }

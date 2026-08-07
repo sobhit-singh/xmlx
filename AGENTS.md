@@ -22,12 +22,12 @@ Single test: `go test -run TestName -v ./internal/<pkg>`
 - `cmd/xmlx/main.go` — entry point; `main.Version` is ldflags-injected by the Makefile and forwarded to `commands.Version`. Building with plain `go build`/`go run` silently keeps version `0.1.0`.
 - `cmd/xmlx/commands/` — one cobra command per file, all registered in `root.go` (format, minify, validate, stats, tree, xpath, search, diff, inspect, convert, extract, split, merge, clean, tui, version). Commands write output via `cmd.OutOrStdout()`/`cmd.ErrOrStderr()` so cobra tests can capture it; they must NOT call `os.Exit` inside `RunE` (return errors instead). The `tui` command is the exception: it needs a real TTY, so it runs `tea.NewProgram` on `os.Stdin`/`os.Stdout` (test the `internal/tui` Model instead of the command).
 - `internal/` — business logic: `parser`, `formatter`, `validator`, `executor`, `output`, `errors`, plus `xpath` (antchfx/xpath navigator over `models.Element`), `search` (matcher + recursive file walking), `diff` (canonical + unified/side-by-side/json), `conversion` (XML↔JSON/YAML/CSV), `dtd` (grammar parser + content-model validator), `serializer` (DOM → XML, used by convert/extract/split/merge/clean), `extract`/`split`/`merge`/`cleaner` (transforms), `tui` (BubbleTea explorer; test the Model, not the command).
-- `pkg/` — public API for extensions: `models`, `logger`, `extensions` (plugin registry, currently unused by main).
+- `pkg/` — public API for extensions: `models`.
 - Tests are co-located `*_test.go` per package, table-driven with testify `assert`/`require`. Fixtures live in `testdata/` (sample.xml, minified.xml, invalid.xml).
 
 ## Gotchas
 
-- **Environment is Windows PowerShell**: no `&&`, bash scripts (`scripts/`, `examples/`) won't run natively.
+- **Environment is Windows PowerShell**: no `&&`; scripts are Go-only (`make` targets or `go run`).
 - Not a git repo locally (no `.git`); `.github/workflows/` describe the intended CI.
 - New commands: add `NewXxxCommand()` in `cmd/xmlx/commands/`, register in `root.go`, implement logic in a new `internal/xxx/` package with tests.
 - **Do not use `os.Exit` in command handlers**; return an `error` so cobra handles exit codes and tests can capture output.

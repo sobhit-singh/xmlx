@@ -305,7 +305,8 @@ declaration are decoded automatically.
 
 **Can I extend xmlx?**
 
-The `pkg/extensions` registry provides a plugin API for custom commands.
+The command surface is closed — new commands are added to `cmd/xmlx/commands/` and
+registered in `root.go`.
 
 ## Contributing
 

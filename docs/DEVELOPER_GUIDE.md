@@ -122,13 +122,9 @@ xmlx/
 │
 ├── pkg/                    # Public packages
 │   ├── models/             # Data structures
-│   ├── logger/             # Logging
-│   └── extensions/         # Plugin system
 │
 ├── testdata/               # Test fixtures
-├── examples/               # Example scripts
 ├── docs/                   # Documentation
-└── scripts/                # Build/utility scripts
 ```
 
 ### Naming Conventions

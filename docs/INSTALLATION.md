@@ -192,9 +192,8 @@ go install github.com/sobhit-singh/xmlx/cmd/xmlx@v0.1.0
 ## Next Steps
 
 1. Read the [README](../README.md)
-2. Try the [Quick Start](../scripts/quickstart.sh)
-3. Check [Examples](../examples/)
-4. Read the [Documentation](../docs/)
+2. Read the [Documentation](../docs/)
+3. Explore the CLI with `xmlx --help`
 
 ## Getting Help
 

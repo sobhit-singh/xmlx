@@ -223,17 +223,10 @@ return errors.New(errors.ErrParseError, "failed to parse XML").
 4. Implement business logic in `internal/xxx/`
 5. Write tests in `internal/xxx/xxx_test.go`
 
-### Adding a New Parser (Future)
+### Adding a New Command
 
-1. Implement `Parser` interface
-2. Register in parser factory
-3. Configuration option to select parser
-
-### Adding a Plugin (Phase 3)
-
-1. Implement `Plugin` interface from `pkg/extensions`
-2. Call `registry.Register()` in `Init()`
-3. Load plugin at runtime
+1. Add `NewXxxCommand()` in `cmd/xmlx/commands/`
+2. Register it in `root.go`
 
 ## Testing Strategy
 

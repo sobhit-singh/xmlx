@@ -42,12 +42,8 @@ xmlx/
 │
 ├── pkg/                               # Public APIs
 │   ├── models/                        # Data structures
-│   ├── logger/                        # Logging
-│   └── extensions/                    # Plugin system
 │
 ├── testdata/                          # Test fixtures
-├── examples/                          # Usage examples (bash)
-├── scripts/                           # Dev scripts (bash)
 ├── docs/                              # Documentation
 ├── .github/workflows/                 # GitHub Actions (ci.yml, build.yml)
 ├── go.mod                             # Go module definition
