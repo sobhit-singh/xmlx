@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xmlx — the XML Swiss-Army Knife for your terminal</title>
+<meta name="description" content="A fast, single-binary CLI toolkit for XML: format, validate (DTD), query (XPath 1.0), diff, convert, transform, and explore in an interactive TUI.">
+<meta property="og:title" content="xmlx — the XML Swiss-Army Knife for your terminal">
+<meta property="og:description" content="Format, validate, query, diff, convert and explore XML — one static binary, no runtime.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sobhit-singh.github.io/xmlx/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="#top">
+    <span class="logo-mark">&lt;/&gt;</span>
+    <span class="logo-name">xmlx</span>
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#demo">Demo</a>
+    <a href="#install">Install</a>
+    <a href="#commands">Commands</a>
+    <a class="nav-gh" href="https://github.com/sobhit-singh/xmlx">GitHub ↗</a>
+  </div>
+</nav>
+
+<header id="top" class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <span class="tag-l tag-r">&lt;xmlx&gt;</span>
+    <span class="tag-l">&lt;binary&gt;</span>
+    <span class="tag-r">self-contained</span>
+    <span class="tag-r tag-accent">no runtime</span>
+  </div>
+  <div class="hero-inner">
+    <p class="badge">v0.3.1 &nbsp;·&nbsp; MIT &nbsp;·&nbsp; Go 1.22 &nbsp;·&nbsp; one binary</p>
+    <h1>xmlx</h1>
+    <p class="tagline">The XML <em>Swiss-Army Knife</em> for your terminal.</p>
+    <p class="sub">Format, validate, query, diff, convert and explore XML —<br>fast, deterministic, and it fits in a single static binary.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#install">Install</a>
+      <a class="btn btn-ghost" href="#demo">See it in action</a>
+    </div>
+  </div>
+  <div class="terminal-wrap">
+    <div class="terminal" id="hero-terminal">
+      <div class="terminal-bar">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="terminal-title">xmlx — demo</span>
+      </div>
+      <div class="terminal-body"><div id="term-history"></div><div><span class="prompt">$ </span><span id="type-line"></span><span class="cursor">&nbsp;</span></div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="features" class="section">
+  <h2 class="section-title">One binary, <span class="accent">every tool</span> you need</h2>
+  <p class="section-sub">No runtime, no daemon, no lock-in. Just a single <code>xmlx</code> executable.</p>
+  <div class="grid">
+    <article class="card reveal">
+      <div class="card-icon">§</div>
+      <h3>format</h3>
+      <p>Re-indent, normalize and pretty-print any XML file in one command.</p>
+    </article>
+    <article class="card reveal">
+      <div class="card-icon">✓</div>
+      <h3>validate</h3>
+      <p>Well-formedness, batch mode, and full <strong>DTD</strong> validation — internal subsets and external grammars.</p>
+    </article>
+    <article class="card reveal">
+      <div class="card-icon">⌕</div>
+      <h3>xpath</h3>
+      <p>Live XPath 1.0 queries with namespaces, attributes, functions and text selection.</p>
+    </article>
+    <article class="card reveal">
+      <div class="card-icon">≈</div>
+      <h3>diff</h3>
+      <p>Semantic comparison that ignores formatting noise. Unified, side-by-side or JSON.</p>
+    </article>
+    <article class="card reveal">
+      <div class="card-icon">⇄</div>
+      <h3>convert</h3>
+      <p>XML ↔ JSON, YAML and CSV with a well-defined, lossless convention.</p>
+    </article>
+    <article class="card reveal">
+      <div class="card-icon">✂</div>
+      <h3>transform</h3>
+      <p>Extract, split, merge and clean documents — pure data plumbing, zero config.</p>
+    </article>
+    <article class="card reveal">
+      <div class="card-icon">⌕</div>
+      <h3>search</h3>
+      <p>Grep for XML: recursive, glob-aware, case-insensitive matching across files.</p>
+    </article>
+    <article class="card reveal">
+      <div class="card-icon">▤</div>
+      <h3>tui</h3>
+      <p>A full terminal explorer: tree navigation, live XPath, search, file browser and an interactive diff viewer.</p>
+    </article>
+  </div>
+</section>
+
+<section id="demo" class="section section-dark">
+  <h2 class="section-title">Feels like <span class="accent">home</span> in your terminal</h2>
+  <div class="terminal-wrap">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="terminal-title">~/projects — xmlx</span>
+      </div>
+      <pre class="terminal-body"><span class="prompt">$ </span>xmlx format --indent 2 invoice.xml
+<span class="ok">✔ formatted invoice.xml (1.2 KB)</span>
+<span class="prompt">$ </span>xmlx validate --strict --dtd schema.dtd invoice.xml
+<span class="ok">✔ invoice.xml: valid (5 rules checked)</span>
+<span class="prompt">$ </span>xmlx xpath -e '//line[price &gt; 100]/name' invoice.xml
+<span class="out">Quantum Drone X</span>
+<span class="out">Grav Generator</span>
+<span class="prompt">$ </span>xmlx diff old.xml new.xml
+<span class="prompt">$ </span>xmlx tui --diff old.xml new.xml
+<span class="out">[interactive side-by-side diff]</span>
+<span class="prompt">$ </span>xmlx convert invoice.xml invoice.json
+<span class="ok">✔ converted invoice.xml → invoice.json</span></pre>
+    </div>
+  </div>
+</section>
+
+<section id="install" class="section">
+  <h2 class="section-title">Install in <span class="accent">seconds</span></h2>
+  <div class="tabs">
+    <button class="tab active" data-tab="go">go install</button>
+    <button class="tab" data-tab="binaries">binaries</button>
+    <button class="tab" data-tab="source">from source</button>
+  </div>
+  <div class="tab-panel active" id="tab-go">
+    <pre class="code"><span class="prompt">$ </span>go install github.com/sobhit-singh/xmlx/cmd/xmlx@latest
+<span class="prompt">$ </span>xmlx --version
+<span class="out">xmlx version 0.3.1</span></pre>
+  </div>
+  <div class="tab-panel" id="tab-binaries">
+    <pre class="code"><span class="prompt">$ </span># download xmlx for your platform from the latest release
+<span class="prompt">$ </span># linux / mac / windows × amd64 / arm64 — no runtime required
+<span class="prompt">$ </span>curl -sSLo xmlx.tar.gz \
+    https://github.com/sobhit-singh/xmlx/releases/latest/download/xmlx_linux_amd64.tar.gz
+<span class="prompt">$ </span>tar xzf xmlx.tar.gz && sudo mv xmlx /usr/local/bin/</pre>
+  </div>
+  <div class="tab-panel" id="tab-source">
+    <pre class="code"><span class="prompt">$ </span>git clone https://github.com/sobhit-singh/xmlx.git
+<span class="prompt">$ </span>cd xmlx && make build
+<span class="prompt">$ </span>./bin/xmlx --help</pre>
+  </div>
+</section>
+
+<section id="commands" class="section section-dark">
+  <h2 class="section-title">Every command, <span class="accent">one binary</span></h2>
+  <div class="cmd-grid">
+    <div class="cmd"><code>format</code><span>pretty-print &amp; normalize</span></div>
+    <div class="cmd"><code>minify</code><span>strip everything optional</span></div>
+    <div class="cmd"><code>validate</code><span>well-formed + DTD, batch</span></div>
+    <div class="cmd"><code>stats</code><span>nodes, depth, namespaces</span></div>
+    <div class="cmd"><code>tree</code><span>ASCII tree view</span></div>
+    <div class="cmd"><code>xpath</code><span>XPath 1.0 queries</span></div>
+    <div class="cmd"><code>search</code><span>recursive file search</span></div>
+    <div class="cmd"><code>diff</code><span>semantic, 3 formats</span></div>
+    <div class="cmd"><code>inspect</code><span>structure introspection</span></div>
+    <div class="cmd"><code>convert</code><span>JSON / YAML / CSV</span></div>
+    <div class="cmd"><code>extract</code><span>pull XPath matches out</span></div>
+    <div class="cmd"><code>split</code><span>chunk into N files</span></div>
+    <div class="cmd"><code>merge</code><span>combine documents</span></div>
+    <div class="cmd"><code>clean</code><span>empty nodes, sort attrs</span></div>
+    <div class="cmd"><code>tui</code><span>explorer + diff viewer</span></div>
+    <div class="cmd cmd-links"><code>docs ↗</code><span>read the documentation</span></div>
+  </div>
+  <div class="center">
+    <a class="btn btn-ghost" href="https://github.com/sobhit-singh/xmlx/blob/master/docs/CLI_REFERENCE.md">Full CLI reference</a>
+    <a class="btn btn-ghost" href="https://github.com/sobhit-singh/xmlx">Source on GitHub</a>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="logo-mark">&lt;/&gt;</span> xmlx
+      <p class="footer-note">A single-binary XML toolkit for developers. Built with Go, BubbleTea and a healthy distrust of dependencies.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Project</h4>
+      <a href="https://github.com/sobhit-singh/xmlx">GitHub</a>
+      <a href="https://github.com/sobhit-singh/xmlx/releases">Releases</a>
+      <a href="https://github.com/sobhit-singh/xmlx/issues">Issues</a>
+    </div>
+    <div class="footer-col">
+      <h4>Docs</h4>
+      <a href="https://github.com/sobhit-singh/xmlx/blob/master/README.md">README</a>
+      <a href="https://github.com/sobhit-singh/xmlx/blob/master/docs/CLI_REFERENCE.md">CLI reference</a>
+      <a href="https://github.com/sobhit-singh/xmlx/blob/master/ROADMAP.md">Roadmap</a>
+    </div>
+    <div class="footer-col">
+      <h4>License</h4>
+      <p class="footer-note">MIT — use it, fork it, ship it.</p>
+      <p class="footer-note">© 2026 xmlx contributors</p>
+    </div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
