@@ -67,9 +67,10 @@ func TestRenderStats_Text(t *testing.T) {
 	r, buf := newTestRenderer("text", false)
 	err := r.RenderStats(&models.XMLStats{NodeCount: 7, Encoding: "UTF-8"})
 	require.NoError(t, err)
-	assert.Contains(t, buf.String(), "Node Count")
+	assert.Contains(t, buf.String(), "Elements")
 	assert.Contains(t, buf.String(), "7")
 	assert.Contains(t, buf.String(), "Encoding")
+	assert.Contains(t, buf.String(), "Throughput")
 }
 
 func TestRenderStats_JSON(t *testing.T) {

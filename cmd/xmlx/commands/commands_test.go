@@ -177,7 +177,8 @@ func TestStatsCommand_Basic(t *testing.T) {
 	f := writeTempXML(t, `<root a="1"><b>x</b><b>y</b></root>`)
 	out, _ := execute(t, "stats", f)
 	assert.Contains(t, out, "3") // 3 elements
-	assert.Contains(t, out, "Node Count")
+	assert.Contains(t, out, "Elements")
+	assert.Contains(t, out, "Performance")
 }
 
 func TestValidateCommand_Valid(t *testing.T) {
@@ -201,9 +202,22 @@ func TestMinifyCommand_Basic(t *testing.T) {
 func TestInspectCommand_Basic(t *testing.T) {
 	f := writeTempXML(t, `<root a="1"><b>x</b><b>y</b></root>`)
 	out, _ := execute(t, "inspect", f)
-	assert.Contains(t, out, "Root: root")
-	assert.Contains(t, out, "Top-level children: 2")
-	assert.Contains(t, out, "Total nodes: 3")
+	assert.Contains(t, out, "Root")
+	assert.Contains(t, out, "<root>")
+	assert.Contains(t, out, "Elements")
+	assert.Contains(t, out, "3")
+	assert.Contains(t, out, "Attributes")
+	assert.Contains(t, out, "1")
+	assert.Contains(t, out, "Max depth")
+	assert.Contains(t, out, "Per depth")
+	assert.Contains(t, out, "Preview")
+}
+
+func TestInspectCommand_Doctype(t *testing.T) {
+	f := writeTempXML(t, `<?xml version="1.0"?><!DOCTYPE root [<!ELEMENT root (b*)>]><root><b>x</b></root>`)
+	out, _ := execute(t, "inspect", f)
+	assert.Contains(t, out, "DOCTYPE root")
+	assert.Contains(t, out, "Declaration")
 }
 
 func TestInspectCommand_MissingFile(t *testing.T) {

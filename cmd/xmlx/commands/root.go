@@ -1,9 +1,14 @@
 package commands
 
 import (
+	"bytes"
 	"fmt"
+	"strings"
+	"text/template"
 
 	"github.com/spf13/cobra"
+
+	"github.com/sobhit-singh/xmlx/internal/ux"
 )
 
 // GlobalFlags holds global command flags
@@ -73,7 +78,72 @@ Examples:
 	// Add hidden help command for better UX
 	root.AddCommand(newHelpCommand(root))
 
+	// Styled help: render the standard help through the colorizer.
+	root.SetHelpFunc(func(cmd *cobra.Command, _ []string) {
+		tpl, err := template.New("help").Funcs(helpTemplateFuncs).Parse(cmd.HelpTemplate())
+		if err != nil {
+			_ = cmd.Help()
+			return
+		}
+		var buf bytes.Buffer
+		if err := tpl.Execute(&buf, cmd); err != nil {
+			_ = cmd.Help()
+			return
+		}
+		fmt.Fprint(cmd.OutOrStdout(), colorizeHelp(buf.String()))
+	})
+
 	return root
+}
+
+// helpTemplateFuncs provides the template functions cobra's help template
+// relies on (cobra's own func map is unexported).
+var helpTemplateFuncs = template.FuncMap{
+	"trimTrailingWhitespaces": func(s string) string { return strings.TrimRight(s, " \t\n") },
+	"rpad": func(s string, padding int) string {
+		if padding <= len(s) {
+			return s
+		}
+		return s + strings.Repeat(" ", padding-len(s))
+	},
+}
+
+// helpHeaders are the section headers the colorizer bolds.
+var helpHeaders = map[string]bool{
+	"Usage:":               true,
+	"Aliases:":             true,
+	"Examples:":            true,
+	"Available Commands:":  true,
+	"Additional Commands:": true,
+	"Flags:":               true,
+	"Global Flags:":        true,
+	"Help Options:":        true,
+	"Inherited Flags:":     true,
+	"Long:":                true,
+	"Completion Options:":  true,
+}
+
+// colorizeHelp bolds section headers and command names in help output.
+// The textual structure is preserved, so parsers (gendocs) only need to
+// strip ANSI escapes.
+func colorizeHelp(s string) string {
+	lines := strings.Split(s, "\n")
+	inCommands := false
+	for i, ln := range lines {
+		trimmed := strings.TrimSpace(ln)
+		switch {
+		case helpHeaders[trimmed]:
+			lines[i] = ux.Bold(ux.Cyan(ln))
+			inCommands = trimmed == "Available Commands:" || trimmed == "Additional Commands:"
+		case inCommands && strings.HasPrefix(ln, "  ") && !strings.HasPrefix(trimmed, "-"):
+			// command lines: bold the command name column
+			fields := strings.SplitN(ln, " ", 2)
+			if len(fields) == 2 {
+				lines[i] = ux.Bold(fields[0]) + fields[1]
+			}
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 // NewVersionCommand creates the version subcommand

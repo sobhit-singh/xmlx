@@ -1,64 +1,70 @@
-// Package tui provides an interactive terminal UI for exploring XML
-// documents: a collapsible tree with vim-style navigation, a live XPath
-// query bar, and an inspector showing the selected element's attributes
-// and text.
 package tui
 
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
-
 	"github.com/sobhit-singh/xmlx/internal/xpath"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
-// Style palette (kept consistent with the CLI's colors).
-var (
-	styleName     = lipgloss.NewStyle().Foreground(lipgloss.Color("62d6ff")).Bold(true)
-	styleAttr     = lipgloss.NewStyle().Foreground(lipgloss.Color("c3e88d"))
-	styleText     = lipgloss.NewStyle().Foreground(lipgloss.Color("f1fa8c"))
-	styleDim      = lipgloss.NewStyle().Foreground(lipgloss.Color("565f89"))
-	styleCursor   = lipgloss.NewStyle().Background(lipgloss.Color("3b4261"))
-	styleError    = lipgloss.NewStyle().Foreground(lipgloss.Color("ff6b6b"))
-	styleHeader   = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("62d6ff"))
-	styleSelected = lipgloss.NewStyle().Foreground(lipgloss.Color("c3e88d")).Bold(true)
-)
+// Mode is the active interaction mode.
+type Mode int
 
 const (
-	treePaneWidth = 60
-	visibleRows   = 25
+	ModeBrowse Mode = iota
+	ModeXPath
+	ModeSearch
+	ModeHelp
 )
 
-// Model is the BubbleTea state.
+// Model is the BubbleTea explorer for XML documents.
 type Model struct {
-	doc       *models.XMLDocument
-	fileName  string
-	width     int
-	height    int
-	cursor    []int // index path from root to the selected element
-	expanded  map[*models.Element]bool
-	topRow    int  // first visible row in the tree pane
-	xpathMode bool // xpath input bar active
-	xpathExpr string
-	xpathErr  string
-	results   []xpath.Node
-	quitting  bool
+	doc      *models.XMLDocument
+	path     string
+	fileSize int64
+	total    int // element count
+
+	cursor   []int
+	expanded map[*models.Element]bool
+	window   int
+
+	width  int
+	height int
+
+	mode          Mode
+	query         string
+	xpathErr      error
+	xpathDur      time.Duration
+	matches       []xpath.Node
+	matchSet      map[*models.Element]bool
+	searchMatches []*models.Element
+	searchSet     map[*models.Element]bool
+	searchIdx     int
+
+	quitting    bool
+	err         error
+	statusMsg   string
+	statusUntil time.Time
 }
 
-// NewModel creates the TUI for a parsed document. The root element is
-// expanded by default.
-func NewModel(doc *models.XMLDocument, fileName string) *Model {
+// NewModel creates an explorer for doc, labeled with path.
+func NewModel(doc *models.XMLDocument, path string) *Model {
 	m := &Model{
-		doc:      doc,
-		fileName: fileName,
-		cursor:   []int{},
-		expanded: map[*models.Element]bool{},
+		doc:       doc,
+		path:      path,
+		expanded:  map[*models.Element]bool{},
+		matchSet:  map[*models.Element]bool{},
+		searchSet: map[*models.Element]bool{},
+		searchIdx: -1,
+		width:     80,
+		height:    24,
 	}
 	if doc != nil && doc.Root != nil {
 		m.expanded[doc.Root] = true
+		m.total = countElements(doc.Root)
 	}
 	return m
 }
@@ -66,124 +72,47 @@ func NewModel(doc *models.XMLDocument, fileName string) *Model {
 // Init implements tea.Model.
 func (m *Model) Init() tea.Cmd { return nil }
 
-// Update implements tea.Model.
-func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-	switch msg := msg.(type) {
-	case tea.WindowSizeMsg:
-		m.width, m.height = msg.Width, msg.Height
-	case tea.KeyMsg:
-		m.handleKey(msg)
-	}
-	return m, nil
-}
-
-// Quitting reports whether the user requested to quit.
-func (m *Model) Quitting() bool { return m.quitting }
-
-func (m *Model) handleKey(msg tea.KeyMsg) {
-	if msg.Type == tea.KeyCtrlC || (msg.Type == tea.KeyRunes && msg.Runes[0] == 'q' && !m.xpathMode) {
-		m.quitting = true
-		return
-	}
-	if msg.Type == tea.KeyEsc {
-		m.xpathMode = false
-		m.results = nil
-		m.xpathErr = ""
-		return
-	}
-	if m.xpathMode {
-		m.handleXPathKey(msg)
-		return
-	}
-	switch msg.Type {
-	case tea.KeyUp:
-		m.moveCursor(-1)
-	case tea.KeyDown:
-		m.moveCursor(1)
-	case tea.KeyLeft:
-		m.collapseCursor()
-	case tea.KeyRight, tea.KeyEnter:
-		m.expandCursor()
-	case tea.KeyHome:
-		m.moveTop()
-	case tea.KeyEnd:
-		m.moveBottom()
-	case tea.KeyRunes:
-		switch msg.Runes[0] {
-		case 'k':
-			m.moveCursor(-1)
-		case 'j':
-			m.moveCursor(1)
-		case 'h':
-			m.collapseCursor()
-		case 'l':
-			m.expandCursor()
-		case 'g':
-			m.moveTop()
-		case 'G':
-			m.moveBottom()
-		case '/':
-			m.xpathMode = true
-		}
-	}
-}
-
-func (m *Model) handleXPathKey(msg tea.KeyMsg) {
-	switch msg.Type {
-	case tea.KeyEnter:
-		m.xpathMode = false
-	case tea.KeyBackspace:
-		if len(m.xpathExpr) > 0 {
-			m.xpathExpr = m.xpathExpr[:len(m.xpathExpr)-1]
-		}
-	case tea.KeyRunes:
-		m.xpathExpr += string(msg.Runes[0])
-	}
-	m.runXPath()
-}
-
-// runXPath evaluates the current expression against the document and stores
-// the results for live display.
-func (m *Model) runXPath() {
-	m.results = nil
-	m.xpathErr = ""
-	if m.doc == nil || m.doc.Root == nil || strings.TrimSpace(m.xpathExpr) == "" {
-		return
-	}
-	nodes, err := xpath.Query(m.doc, m.xpathExpr)
-	if err != nil {
-		m.xpathErr = err.Error()
-		return
-	}
-	m.results = nodes
-}
-
-// cursorElement returns the element under the cursor, or nil. The cursor is
-// a path of child indices starting at the document root (empty = root).
+// cursorElement resolves the cursor path to an element.
 func (m *Model) cursorElement() *models.Element {
+	if m.doc == nil || m.doc.Root == nil {
+		return nil
+	}
 	e := m.doc.Root
 	for _, i := range m.cursor {
-		if e == nil || i >= len(e.Children) {
-			return nil
+		if i >= len(e.Children) {
+			return e
 		}
 		e = e.Children[i]
 	}
 	return e
 }
 
-// moveCursor moves the selection up or down within the visible tree.
-func (m *Model) moveCursor(delta int) {
-	rows := m.visibleElements()
+func (m *Model) marked(e *models.Element) bool {
+	return m.matchSet[e] || m.searchSet[e]
+}
+
+func (m *Model) searchActive() bool {
+	return m.query != ""
+}
+
+func countElements(e *models.Element) int {
+	if e == nil {
+		return 0
+	}
+	n := 1
+	for _, ch := range e.Children {
+		n += countElements(ch)
+	}
+	return n
+}
+
+// --- navigation -----------------------------------------------------------
+
+func (m *Model) moveCursor(delta int, rows []row) {
 	if len(rows) == 0 {
 		return
 	}
-	idx := -1
-	for i, r := range rows {
-		if elemPathEqual(r.path, m.cursor) {
-			idx = i
-			break
-		}
-	}
+	idx := m.cursorRow(rows)
 	if idx < 0 {
 		idx = 0
 	}
@@ -194,227 +123,167 @@ func (m *Model) moveCursor(delta int) {
 	if idx >= len(rows) {
 		idx = len(rows) - 1
 	}
-	m.cursor = rows[idx].path
-	m.clampTop(idx)
+	m.cursor = append([]int{}, rows[idx].path...)
 }
 
-// clampTop keeps the cursor row within the visible window.
-func (m *Model) clampTop(cursorRow int) {
-	if cursorRow < m.topRow {
-		m.topRow = cursorRow
-	}
-	if cursorRow >= m.topRow+visibleRows {
-		m.topRow = cursorRow - visibleRows + 1
-	}
-}
-
-// expandCursor expands the selected element (or moves into its first child
-// when it has children and is not yet expanded).
-func (m *Model) expandCursor() {
+func (m *Model) expandCursor(rows []row) {
 	e := m.cursorElement()
-	if e == nil {
+	if e == nil || len(e.Children) == 0 {
 		return
 	}
-	if len(e.Children) > 0 {
-		m.expanded[e] = true
-		m.moveCursor(1)
+	wasExpanded := m.expanded[e]
+	m.expanded[e] = true
+	if !wasExpanded {
+		// rows were computed before the expansion - recompute so the
+		// cursor can descend into the newly visible children
+		rows = m.visibleRows()
 	}
+	m.moveCursor(1, rows)
 }
 
-// collapseCursor collapses the selected element, or moves to its parent.
 func (m *Model) collapseCursor() {
 	e := m.cursorElement()
 	if e == nil {
 		return
 	}
-	if m.expanded[e] {
-		delete(m.expanded, e)
+	if len(e.Children) > 0 && m.expanded[e] {
+		m.expanded[e] = false
 		return
 	}
+	// move to parent
 	if len(m.cursor) > 0 {
 		m.cursor = m.cursor[:len(m.cursor)-1]
-		m.moveCursor(0)
 	}
 }
 
-func (m *Model) moveTop() {
-	m.cursor = []int{}
-	m.topRow = 0
+func (m *Model) jumpTo(rows []row, idx int) {
+	if len(rows) == 0 {
+		return
+	}
+	if idx < 0 {
+		idx = 0
+	}
+	if idx >= len(rows) {
+		idx = len(rows) - 1
+	}
+	m.cursor = append([]int{}, rows[idx].path...)
 }
 
-func (m *Model) moveBottom() {
-	rows := m.visibleElements()
-	if len(rows) > 0 {
-		m.cursor = rows[len(rows)-1].path
+func (m *Model) nextMatch(delta int) {
+	if len(m.searchMatches) == 0 {
+		m.statusFlash("no matches")
+		return
 	}
-	m.topRow = len(rows) - visibleRows
-	if m.topRow < 0 {
-		m.topRow = 0
+	rows := m.visibleRows()
+	idx := m.searchIdx + delta
+	if idx < 0 {
+		idx = len(m.searchMatches) - 1
 	}
-}
-
-// treeRow is one visible row of the flattened tree.
-type treeRow struct {
-	elem  *models.Element
-	depth int
-	path  []int
-}
-
-// visibleElements returns the flattened visible tree in document order.
-func (m *Model) visibleElements() []treeRow {
-	var rows []treeRow
-	var walk func(e *models.Element, depth int, path []int)
-	walk = func(e *models.Element, depth int, path []int) {
-		rows = append(rows, treeRow{elem: e, depth: depth, path: append([]int{}, path...)})
-		if !m.expanded[e] {
-			return
-		}
-		for i, ch := range e.Children {
-			walk(ch, depth+1, append(path, i))
-		}
+	if idx >= len(m.searchMatches) {
+		idx = 0
 	}
-	if m.doc != nil && m.doc.Root != nil {
-		walk(m.doc.Root, 0, nil)
-	}
-	return rows
-}
-
-func elemPathEqual(a, b []int) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
+	m.searchIdx = idx
+	el := m.searchMatches[idx]
+	// expand ancestors and jump
+	var expandUp func(e *models.Element) bool
+	expandUp = func(e *models.Element) bool {
+		if e == nil {
 			return false
 		}
-	}
-	return true
-}
-
-// treeLine renders one row of the tree pane.
-func (m *Model) treeLine(r treeRow) string {
-	marker := "  "
-	if len(r.elem.Children) > 0 {
-		if m.expanded[r.elem] {
-			marker = "â–¾ "
-		} else {
-			marker = "â–¸ "
+		if e == m.doc.Root {
+			m.expanded[e] = true
+			return true
 		}
-	}
-	indent := strings.Repeat("  ", r.depth)
-	name := styleName.Render(r.elem.Name)
-	line := indent + marker + name
-	if len(r.elem.Attributes) > 0 {
-		attrs := make([]string, 0, len(r.elem.Attributes))
-		for k, v := range r.elem.Attributes {
-			attrs = append(attrs, fmt.Sprintf("%s=%q", k, v))
+		if !expandUp(e.Parent) {
+			return false
 		}
-		line += " " + styleAttr.Render("["+strings.Join(attrs, " ")+"]")
+		m.expanded[e] = true
+		return true
 	}
-	if text := strings.TrimSpace(r.elem.Text); text != "" {
-		if len(text) > 24 {
-			text = text[:24] + "..."
-		}
-		line += " " + styleText.Render("â†’ "+text)
+	if el != nil && el != m.doc.Root {
+		expandUp(el.Parent)
+		m.expanded[el] = true
 	}
-	if len(line) > treePaneWidth {
-		line = line[:treePaneWidth]
-	}
-	return line
-}
-
-// View implements tea.Model.
-func (m *Model) View() string {
-	if m.quitting {
-		return ""
-	}
-	if m.doc == nil || m.doc.Root == nil {
-		return styleError.Render("no document loaded") + "\n\npress q to quit\n"
-	}
-
-	rows := m.visibleElements()
-	var sb strings.Builder
-	sb.WriteString(styleHeader.Render("xmlx â€” "+m.fileName) + "\n")
-
-	cursorRow := -1
 	for i, r := range rows {
-		if elemPathEqual(r.path, m.cursor) {
-			cursorRow = i
-			break
+		if r.elem == el {
+			m.cursor = append([]int{}, r.path...)
+			m.window = i
+			return
 		}
 	}
-	m.clampTop(cursorRow)
+}
 
-	end := m.topRow + visibleRows
-	if end > len(rows) {
-		end = len(rows)
+func (m *Model) statusFlash(s string) {
+	m.statusMsg = s
+	m.statusUntil = time.Now().Add(2 * time.Second)
+}
+
+// --- query evaluation -----------------------------------------------------
+
+func (m *Model) runQuery() {
+	m.xpathErr = nil
+	start := time.Now()
+	nodes, err := xpath.Query(m.doc, m.query)
+	m.xpathDur = time.Since(start)
+	if err != nil {
+		m.xpathErr = err
+		m.matches = nil
+		m.matchSet = map[*models.Element]bool{}
+		return
 	}
-	for _, r := range rows[m.topRow:end] {
-		line := m.treeLine(r)
-		if elemPathEqual(r.path, m.cursor) {
-			line = styleCursor.Render(line)
+	m.matches = nodes
+	m.matchSet = map[*models.Element]bool{}
+	for _, n := range nodes {
+		if n.Kind == xpath.ElementResult && n.Element != nil {
+			m.matchSet[n.Element] = true
 		}
-		sb.WriteString(line + "\n")
 	}
-
-	if m.xpathMode {
-		sb.WriteString(styleDim.Render("xpath> ") + m.xpathExpr + "\n")
-		sb.WriteString(m.renderResults())
-	} else {
-		sb.WriteString(styleDim.Render(m.renderInspector()) + "\n")
-		sb.WriteString(styleDim.Render("j/k move Â· h/l collapse/expand Â· / xpath Â· g/G top/bottom Â· q quit") + "\n")
+	if len(m.matches) > 0 {
+		m.statusFlash(fmt.Sprintf("xpath: %d matches", len(m.matches)))
 	}
-	return sb.String()
 }
 
-// renderInspector shows the selected element's details.
-func (m *Model) renderInspector() string {
-	e := m.cursorElement()
-	if e == nil {
-		return ""
+func (m *Model) runSearch() {
+	term := strings.ToLower(m.query)
+	m.searchMatches = nil
+	m.searchSet = map[*models.Element]bool{}
+	m.searchIdx = -1
+	if term == "" || m.doc == nil || m.doc.Root == nil {
+		return
 	}
-	var sb strings.Builder
-	sb.WriteString(styleSelected.Render("â—‰ "+e.Name) + "\n")
-	for k, v := range e.Attributes {
-		fmt.Fprintf(&sb, "  %s=%q\n", styleAttr.Render(k), v)
-	}
-	if text := strings.TrimSpace(e.Text); text != "" {
-		sb.WriteString("  text: " + styleText.Render(text) + "\n")
-	}
-	sb.WriteString(fmt.Sprintf("  children: %d Â· depth: %d\n", len(e.Children), len(m.cursor)))
-	return sb.String()
-}
-
-// renderResults shows live XPath matches.
-func (m *Model) renderResults() string {
-	if m.xpathErr != "" {
-		return styleError.Render("error: "+m.xpathErr) + "\n"
-	}
-	if strings.TrimSpace(m.xpathExpr) == "" {
-		return styleDim.Render("type an XPath expressionâ€¦") + "\n"
-	}
-	if len(m.results) == 0 {
-		return styleDim.Render("no matches") + "\n"
-	}
-	var sb strings.Builder
-	fmt.Fprintf(&sb, "%d match(es)\n", len(m.results))
-	shown := len(m.results)
-	if shown > 10 {
-		shown = 10
-	}
-	for _, n := range m.results[:shown] {
-		if n.Element != nil {
-			sb.WriteString("  " + styleName.Render(n.Element.Name) + "\n")
-		} else {
-			val := n.Value
-			if len(val) > 40 {
-				val = val[:40] + "..."
+	var walk func(e *models.Element)
+	walk = func(e *models.Element) {
+		matches := strings.Contains(strings.ToLower(e.Name), term)
+		for _, v := range e.Attributes {
+			if strings.Contains(strings.ToLower(v), term) {
+				matches = true
 			}
-			sb.WriteString("  " + styleText.Render(val) + "\n")
+		}
+		if !matches && strings.Contains(strings.ToLower(e.Text), term) {
+			matches = true
+		}
+		if matches {
+			m.searchMatches = append(m.searchMatches, e)
+			m.searchSet[e] = true
+			m.markAncestors(e)
+		}
+		for _, ch := range e.Children {
+			walk(ch)
 		}
 	}
-	if len(m.results) > shown {
-		sb.WriteString(styleDim.Render(fmt.Sprintf("  â€¦ %d more", len(m.results)-shown)) + "\n")
+	walk(m.doc.Root)
+	if len(m.searchMatches) > 0 {
+		m.searchIdx = 0
+		m.nextMatch(0)
 	}
-	return sb.String()
+}
+
+// markAncestors keeps the parent chain of matched elements visible in the
+// filtered tree.
+func (m *Model) markAncestors(e *models.Element) {
+	for p := e; p != nil; p = p.Parent {
+		if _, ok := m.searchSet[p]; !ok {
+			m.searchSet[p] = true
+		}
+	}
 }

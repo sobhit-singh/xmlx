@@ -4,12 +4,14 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/spf13/cobra"
 
 	"github.com/sobhit-singh/xmlx/internal/merge"
 	"github.com/sobhit-singh/xmlx/internal/parser"
 	"github.com/sobhit-singh/xmlx/internal/serializer"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
@@ -33,6 +35,7 @@ Examples:
   xmlx merge -o combined.xml *.xml`,
 		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			var inputs []*models.XMLDocument
 			for _, path := range args {
 				data, err := os.ReadFile(path)
@@ -60,7 +63,11 @@ Examples:
 			if err != nil {
 				return err
 			}
-			return writeOutput(cmd, append(out, '\n'), output)
+			if werr := writeOutput(cmd, append(out, '\n'), output); werr != nil {
+				return werr
+			}
+			summaryf(cmd, "merged %s files (%s elements) in %s", ux.Count(len(inputs)), ux.Count(len(merged.Root.Children)), ux.Cyan(ux.Duration(time.Since(start))))
+			return nil
 		},
 	}
 

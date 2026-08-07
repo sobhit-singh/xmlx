@@ -227,22 +227,11 @@ xmlx format [file] [flags]
 
 ## inspect
 
-Inspect XML document details
+Show a detailed report of an XML document
 
-Inspect shows a quick overview of an XML document:
-  - Root element name
-  - Top-level children
-  - Attributes on the root element
-  - Total node count
-  - Maximum depth
-  - Colored preview of the root element
-
-For deeper analysis (namespaces, comments, processing instructions,
-encoding, file size) use the stats command.
-
-Examples:
-  xmlx inspect input.xml
-  cat input.xml | xmlx inspect
+Show a detailed report of an XML document: the declaration, DOCTYPE,
+comments, processing instructions, namespaces, and the shape of the
+element tree. Reads stdin when no file is given.
 
 ### Usage
 

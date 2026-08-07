@@ -11,6 +11,7 @@ import (
 	"github.com/charmbracelet/lipgloss"
 	"github.com/mattn/go-isatty"
 	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
 )
@@ -156,6 +157,18 @@ func writeOutput(cmd *cobra.Command, data []byte, path string) error {
 	return err
 }
 
+// countingWriter counts the bytes written through it.
+type countingWriter struct {
+	w io.Writer
+	n int64
+}
+
+func (c *countingWriter) Write(p []byte) (int, error) {
+	n, err := c.w.Write(p)
+	c.n += int64(n)
+	return n, err
+}
+
 // indentFor returns the serializer indent unit for pretty (default) or
 // minified output.
 func indentFor(minify bool) string {
@@ -163,6 +176,43 @@ func indentFor(minify bool) string {
 		return ""
 	}
 	return "  "
+}
+
+// summaryf writes a dim summary line to the command's stderr, keeping
+// stdout machine-readable. Suppressed by --quiet and --json.
+func summaryf(cmd *cobra.Command, format string, args ...interface{}) {
+	if globalFlags.Quiet || globalFlags.JSONOut {
+		return
+	}
+	fmt.Fprintf(cmd.ErrOrStderr(), ux.Dim("· ")+format+"\n", args...)
+}
+
+// okf writes a green success line to stderr (suppressed by --quiet).
+func okf(cmd *cobra.Command, format string, args ...interface{}) {
+	if globalFlags.Quiet {
+		return
+	}
+	fmt.Fprintf(cmd.ErrOrStderr(), ux.Green("✓ ")+format+"\n", args...)
+}
+
+// docHistogram counts elements per depth (index 0 is the root).
+func docHistogram(root *models.Element) []int {
+	if root == nil {
+		return nil
+	}
+	counts := []int{0}
+	var walk func(e *models.Element, depth int)
+	walk = func(e *models.Element, depth int) {
+		if depth >= len(counts) {
+			counts = append(counts, make([]int, depth-len(counts)+1)...)
+		}
+		counts[depth]++
+		for _, ch := range e.Children {
+			walk(ch, depth+1)
+		}
+	}
+	walk(root, 0)
+	return counts
 }
 
 // withParsedDoc reads input (file or stdin), parses it, and calls fn with

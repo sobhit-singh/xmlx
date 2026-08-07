@@ -3,8 +3,10 @@ package commands
 import (
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
 )
@@ -30,6 +32,7 @@ Examples:
   cat input.xml | xmlx tree`,
 
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			var path string
 			if len(args) > 0 {
 				path = args[0]
@@ -50,25 +53,46 @@ Examples:
 				return nil
 			}
 
-			var walk func(e *models.Element, prefix string, level int)
-			walk = func(e *models.Element, prefix string, level int) {
+			w := cmd.OutOrStdout()
+			total := countNodes(doc.Root)
+			maxD := maxDepth(doc.Root) + 1
+
+			var walk func(e *models.Element, cont string, isLast bool, level int)
+			walk = func(e *models.Element, cont string, isLast bool, level int) {
 				if e == nil {
 					return
 				}
 				if depth > 0 && level > depth {
 					return
 				}
-				fmt.Fprintf(cmd.OutOrStdout(), "%s%s\n", prefix, renderElementPreview(e))
-				for i, ch := range e.Children {
-					sep := "├─ "
-					if i == len(e.Children)-1 {
-						sep = "└─ "
+				branch := ""
+				if level > 1 {
+					branch = ux.Dim("├─ ")
+					if isLast {
+						branch = ux.Dim("└─ ")
 					}
-					walk(ch, prefix+sep, level+1)
+				}
+				label := renderElementPreview(e)
+				if len(e.Children) > 0 {
+					label += " " + ux.Dim(fmt.Sprintf("(%s)", ux.Count(len(e.Children))))
+				}
+				fmt.Fprintf(w, "%s%s%s\n", cont, branch, label)
+				for i, ch := range e.Children {
+					last := i == len(e.Children)-1
+					guide := "   "
+					if !last {
+						guide = "│  "
+					}
+					if level == 1 {
+						guide = ""
+					}
+					walk(ch, cont+guide, last, level+1)
 				}
 			}
 
-			walk(doc.Root, "", 1)
+			walk(doc.Root, "", true, 1)
+			fmt.Fprintf(w, "%s\n", ux.Dim(fmt.Sprintf("└ %s elements · depth %s · %s",
+				ux.Count(total), ux.Count(maxD), ux.Duration(time.Since(start)))))
 			return nil
 		},
 	}

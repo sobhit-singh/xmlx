@@ -7,12 +7,14 @@ import (
 	"os"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
 	"github.com/sobhit-singh/xmlx/internal/dtd"
 	"github.com/sobhit-singh/xmlx/internal/errors"
 	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/internal/validator"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
@@ -46,6 +48,8 @@ Examples:
   cat input.xml | xmlx validate`,
 		Args: cobra.ArbitraryArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
+
 			// External DTD grammar, loaded once.
 			var external *dtd.Grammar
 			if dtdFile != "" {
@@ -92,6 +96,7 @@ Examples:
 				}
 			}
 			fmt.Fprintf(w, "%d file(s) validated, %d failed\n", len(results), failed)
+			summaryf(cmd, "validated %s in %s", ux.Count(len(results)), ux.Cyan(ux.Duration(time.Since(start))))
 
 			if failed > 0 {
 				return errors.New(errors.ErrInvalidXML, fmt.Sprintf("%d of %d file(s) failed validation", failed, len(results)))

@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/internal/xpath"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
@@ -36,6 +38,7 @@ Examples:
   xmlx xpath --json "//element" input.xml`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			expr := args[0]
 			var path string
 			if len(args) > 1 {
@@ -58,6 +61,7 @@ Examples:
 			if err != nil {
 				return err
 			}
+			total := len(nodes)
 			if singleResult && len(nodes) > 1 {
 				nodes = nodes[:1]
 			}
@@ -68,12 +72,18 @@ Examples:
 					return fmt.Errorf("failed to marshal JSON: %w", merr)
 				}
 				fmt.Fprintln(cmd.OutOrStdout(), string(out))
+				summaryf(cmd, "%s %s in %s", ux.Count(total), plural(total, "match"), ux.Cyan(ux.Duration(time.Since(start))))
 				return nil
 			}
 
-			for _, n := range nodes {
-				fmt.Fprintln(cmd.OutOrStdout(), renderXPathNode(n))
+			for i, n := range nodes {
+				if len(nodes) > 1 {
+					fmt.Fprintf(cmd.OutOrStdout(), "%s %s\n", ux.Dim(fmt.Sprintf("[%d]", i+1)), renderXPathNode(n))
+				} else {
+					fmt.Fprintln(cmd.OutOrStdout(), renderXPathNode(n))
+				}
 			}
+			summaryf(cmd, "%s %s in %s", ux.Count(total), plural(total, "match"), ux.Cyan(ux.Duration(time.Since(start))))
 			return nil
 		},
 	}
@@ -81,6 +91,14 @@ Examples:
 	cmd.Flags().BoolVar(&singleResult, "single", false, "Return only the first result")
 
 	return cmd
+}
+
+// plural returns "match" or "matches" for n.
+func plural(n int, word string) string {
+	if n == 1 {
+		return word
+	}
+	return word + "es"
 }
 
 // renderXPathNode renders a single XPath result node.

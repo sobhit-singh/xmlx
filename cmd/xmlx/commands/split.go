@@ -4,11 +4,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/spf13/cobra"
 
 	"github.com/sobhit-singh/xmlx/internal/serializer"
 	"github.com/sobhit-singh/xmlx/internal/split"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
@@ -34,6 +36,7 @@ Examples:
   xmlx split --max 1000 big.xml --output-dir chunks --prefix batch-
   cat big.xml | xmlx split --chunks 2`,
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			return withParsedDoc(cmd, args, func(doc *models.XMLDocument) error {
 				docs, err := split.Split(doc, split.Options{Chunks: chunks, MaxPerChunk: maxPer})
 				if err != nil {
@@ -57,6 +60,7 @@ Examples:
 					}
 					fmt.Fprintf(w, "%s\n", path)
 				}
+				summaryf(cmd, "split into %s in %s", ux.Count(len(docs)), ux.Cyan(ux.Duration(time.Since(start))))
 				return nil
 			})
 		},

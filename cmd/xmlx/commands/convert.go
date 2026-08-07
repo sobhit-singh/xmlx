@@ -3,11 +3,13 @@ package commands
 import (
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 
 	"github.com/sobhit-singh/xmlx/internal/conversion"
 	"github.com/sobhit-singh/xmlx/internal/serializer"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
@@ -34,12 +36,13 @@ XML to JSON mapping (the standard convention):
   xmlx convert xml input.json     # JSON back to XML (inverse mapping)`,
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			format := strings.ToLower(args[0])
 			switch format {
 			case "json", "yaml", "csv":
-				return convertFromXML(cmd, args[1:], format, output)
+				return convertFromXML(cmd, args[1:], format, output, start)
 			case "xml":
-				return convertToXML(cmd, args[1:], output)
+				return convertToXML(cmd, args[1:], output, start)
 			default:
 				return fmt.Errorf("unsupported format %q (use json, yaml, csv, or xml)", args[0])
 			}
@@ -50,7 +53,7 @@ XML to JSON mapping (the standard convention):
 	return cmd
 }
 
-func convertFromXML(cmd *cobra.Command, args []string, format, output string) error {
+func convertFromXML(cmd *cobra.Command, args []string, format, output string, start time.Time) error {
 	return withParsedDoc(cmd, args, func(doc *models.XMLDocument) error {
 		var (
 			data []byte
@@ -67,11 +70,15 @@ func convertFromXML(cmd *cobra.Command, args []string, format, output string) er
 		if err != nil {
 			return err
 		}
-		return writeOutput(cmd, data, output)
+		if werr := writeOutput(cmd, data, output); werr != nil {
+			return werr
+		}
+		summaryf(cmd, "converted to %s (%s) in %s", ux.Magenta(strings.ToUpper(format)), ux.HumanBytes(int64(len(data))), ux.Cyan(ux.Duration(time.Since(start))))
+		return nil
 	})
 }
 
-func convertToXML(cmd *cobra.Command, args []string, output string) error {
+func convertToXML(cmd *cobra.Command, args []string, output string, start time.Time) error {
 	data, err := readInput(args)
 	if err != nil {
 		return fmt.Errorf("failed to read input: %w", err)
@@ -91,5 +98,9 @@ func convertToXML(cmd *cobra.Command, args []string, output string) error {
 		return err
 	}
 	out = append(out, '\n')
-	return writeOutput(cmd, out, output)
+	if werr := writeOutput(cmd, out, output); werr != nil {
+		return werr
+	}
+	summaryf(cmd, "converted to XML (%s) in %s", ux.HumanBytes(int64(len(out))), ux.Cyan(ux.Duration(time.Since(start))))
+	return nil
 }

@@ -4,8 +4,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"time"
 
 	"github.com/sobhit-singh/xmlx/internal/formatter"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
 )
@@ -38,6 +40,7 @@ Examples:
   xmlx format --indent 4 input.xml`,
 
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			var inputFile string
 			if len(args) > 0 {
 				inputFile = args[0]
@@ -91,7 +94,8 @@ Examples:
 			}
 
 			// Format the XML
-			if err := fr.Format(input, outputFile); err != nil {
+			cw := &countingWriter{w: outputFile}
+			if err := fr.Format(input, cw); err != nil {
 				return fmt.Errorf("formatting failed: %w", err)
 			}
 
@@ -109,13 +113,9 @@ Examples:
 				if err := replaceFile(tmpPath, inputFile); err != nil {
 					return fmt.Errorf("failed to write formatted XML: %w", err)
 				}
-				if !globalFlags.Quiet {
-					if !globalFlags.NoColor {
-						fmt.Fprintf(os.Stderr, "\x1b[32m✓ Formatted: %s\x1b[0m\n", inputFile)
-					} else {
-						fmt.Fprintf(os.Stderr, "Formatted: %s\n", inputFile)
-					}
-				}
+				okf(cmd, "formatted %s in %s", inputFile, ux.Cyan(ux.Duration(time.Since(start))))
+			} else {
+				summaryf(cmd, "formatted %s in %s", ux.HumanBytes(cw.n), ux.Cyan(ux.Duration(time.Since(start))))
 			}
 
 			return nil

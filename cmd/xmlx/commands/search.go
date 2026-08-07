@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/sobhit-singh/xmlx/internal/parser"
 	"github.com/sobhit-singh/xmlx/internal/search"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/spf13/cobra"
 )
 
@@ -48,6 +50,7 @@ Examples:
 
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			pattern := args[0]
 			paths := args[1:]
 
@@ -104,12 +107,15 @@ Examples:
 				return nil
 			}
 
-			for _, m := range matches {
+			for i, m := range matches {
 				if multiFile {
 					fmt.Fprintf(cmd.OutOrStdout(), "%s: ", m.File)
+				} else if len(matches) > 1 {
+					fmt.Fprintf(cmd.OutOrStdout(), "%s ", ux.Dim(fmt.Sprintf("[%d]", i+1)))
 				}
 				fmt.Fprintln(cmd.OutOrStdout(), renderElementPreview(m.Element))
 			}
+			summaryf(cmd, "%s %s in %s", ux.Count(len(matches)), plural(len(matches), "match"), ux.Cyan(ux.Duration(time.Since(start))))
 			return nil
 		},
 	}

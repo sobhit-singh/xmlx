@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"time"
 
 	"github.com/sobhit-singh/xmlx/internal/diff"
 	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/spf13/cobra"
 )
 
@@ -45,6 +47,7 @@ Examples:
 
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			left := args[0]
 			right := args[1]
 
@@ -71,6 +74,9 @@ Examples:
 				}
 				if out != "" {
 					fmt.Fprint(cmd.OutOrStdout(), out)
+					summaryf(cmd, "%s in %s", ux.Yellow("files differ"), ux.Cyan(ux.Duration(time.Since(start))))
+				} else {
+					summaryf(cmd, "%s in %s", ux.Green("files are identical"), ux.Cyan(ux.Duration(time.Since(start))))
 				}
 			case "side-by-side":
 				out, derr := diff.SideBySide(ldoc, rdoc, opts, 40)
@@ -79,6 +85,9 @@ Examples:
 				}
 				if strings.TrimSpace(out) != "" {
 					fmt.Fprint(cmd.OutOrStdout(), out)
+					summaryf(cmd, "%s in %s", ux.Yellow("files differ"), ux.Cyan(ux.Duration(time.Since(start))))
+				} else {
+					summaryf(cmd, "%s in %s", ux.Green("files are identical"), ux.Cyan(ux.Duration(time.Since(start))))
 				}
 			case "json":
 				changes, derr := diff.Changes(ldoc, rdoc, opts)
@@ -90,6 +99,12 @@ Examples:
 					return fmt.Errorf("failed to marshal JSON: %w", merr)
 				}
 				fmt.Fprintln(cmd.OutOrStdout(), string(enc))
+				added, removed := countChanges(changes)
+				summaryf(cmd, "%s lines changed (+%s, -%s) in %s",
+					ux.Count(len(changes)),
+					ux.Green(ux.Count(added)),
+					ux.Red(ux.Count(removed)),
+					ux.Cyan(ux.Duration(time.Since(start))))
 			default:
 				return fmt.Errorf("unsupported format %q (use unified, side-by-side or json)", outputFormat)
 			}
@@ -103,4 +118,20 @@ Examples:
 	cmd.Flags().StringVar(&outputFormat, "format", "unified", "Output format: unified, side-by-side, json")
 
 	return cmd
+}
+
+// countChanges splits changes into added and removed line counts.
+func countChanges(changes []diff.Change) (added, removed int) {
+	for _, c := range changes {
+		switch c.Op {
+		case "insert":
+			added++
+		case "delete":
+			removed++
+		case "replace":
+			added++
+			removed++
+		}
+	}
+	return added, removed
 }

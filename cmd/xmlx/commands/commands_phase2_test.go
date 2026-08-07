@@ -12,13 +12,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// runCmd executes xmlx with args and returns stdout.
+// runCmd executes xmlx with args and returns stdout (stderr is captured
+// separately so machine-readable output stays clean).
 func runCLI(t *testing.T, args ...string) string {
 	t.Helper()
 	cmd := NewRootCommand()
 	var out bytes.Buffer
+	var errOut bytes.Buffer
 	cmd.SetOut(&out)
-	cmd.SetErr(&out)
+	cmd.SetErr(&errOut)
 	cmd.SetArgs(args)
 	err := cmd.Execute()
 	if err != nil {

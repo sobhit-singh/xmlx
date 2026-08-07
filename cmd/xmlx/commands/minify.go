@@ -1,11 +1,14 @@
 package commands
 
 import (
+	"bytes"
 	"fmt"
 	"io"
 	"os"
+	"time"
 
 	"github.com/sobhit-singh/xmlx/internal/formatter"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
 )
@@ -32,24 +35,34 @@ Examples:
   cat input.xml | xmlx minify`,
 
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			var inputFile string
 			if len(args) > 0 {
 				inputFile = args[0]
 			}
 
+			var inputSize int64
 			frmt := formatter.NewFormatter(models.FormatOptions{})
 
 			// Open input
-			var input *os.File
-			var err error
+			var input io.Reader
 			if inputFile != "" {
-				input, err = os.Open(inputFile)
-				if err != nil {
-					return fmt.Errorf("failed to open input file: %w", err)
+				f, oerr := os.Open(inputFile)
+				if oerr != nil {
+					return fmt.Errorf("failed to open input file: %w", oerr)
 				}
-				defer input.Close()
+				defer f.Close()
+				if st, serr := f.Stat(); serr == nil {
+					inputSize = st.Size()
+				}
+				input = f
 			} else {
-				input = os.Stdin
+				data, rerr := io.ReadAll(os.Stdin)
+				if rerr != nil {
+					return fmt.Errorf("failed to read input: %w", rerr)
+				}
+				inputSize = int64(len(data))
+				input = bytes.NewReader(data)
 			}
 
 			// Prepare output
@@ -66,16 +79,21 @@ Examples:
 			}
 
 			// Minify the XML
-			if err := frmt.Minify(input, outputFile); err != nil {
+			cw := &countingWriter{w: outputFile}
+			if err := frmt.Minify(input, cw); err != nil {
 				return fmt.Errorf("minification failed: %w", err)
 			}
 
-			if !globalFlags.Quiet && output != "" {
-				if !globalFlags.NoColor {
-					fmt.Fprintf(os.Stderr, "\x1b[32m✓ Minified: %s\x1b[0m\n", output)
-				} else {
-					fmt.Fprintf(os.Stderr, "Minified: %s\n", output)
-				}
+			elapsed := time.Since(start)
+			switch {
+			case output != "":
+				okf(cmd, "minified %s in %s", output, ux.Cyan(ux.Duration(elapsed)))
+			case inputSize > 0 && cw.n < inputSize:
+				saved := int64(float64(inputSize-cw.n) / float64(inputSize) * 100)
+				summaryf(cmd, "minified %s → %s (-%d%%) in %s",
+					ux.HumanBytes(inputSize), ux.Green(ux.HumanBytes(cw.n)), saved, ux.Cyan(ux.Duration(elapsed)))
+			default:
+				summaryf(cmd, "minified %s in %s", ux.HumanBytes(cw.n), ux.Cyan(ux.Duration(elapsed)))
 			}
 
 			return nil

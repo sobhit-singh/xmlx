@@ -3,6 +3,7 @@ package diff
 import (
 	"fmt"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/pmezard/go-difflib/difflib"
@@ -126,16 +127,128 @@ func opcodes(a, b []string) []difflib.OpCode {
 }
 
 // Unified renders the diff in unified format (standard `diff -u` shape).
+// The unified renderer is ours: pmezard/go-difflib's WriteUnifiedDiff omits
+// the end-of-line after context and change lines, mangling every line.
 func Unified(a, b *models.XMLDocument, opts Options, fromFile, toFile string) (string, error) {
 	aLines := Canonical(a, opts)
 	bLines := Canonical(b, opts)
-	return difflib.GetUnifiedDiffString(difflib.UnifiedDiff{
-		A:        aLines,
-		B:        bLines,
-		FromFile: fromFile,
-		ToFile:   toFile,
-		Context:  3,
-	})
+	expanded := annotate(aLines, bLines, opcodes(aLines, bLines))
+
+	var sb strings.Builder
+	changed := false
+	for _, l := range expanded {
+		if l.tag != ' ' {
+			changed = true
+			break
+		}
+	}
+	if !changed {
+		return "", nil
+	}
+	sb.WriteString("--- " + fromFile + "\n")
+	sb.WriteString("+++ " + toFile + "\n")
+	for _, hunk := range groupHunks(expanded, 3) {
+		aDisp, aCount, bDisp, bCount := hunkRange(hunk)
+		sb.WriteString(fmt.Sprintf("@@ -%s +%s @@\n", unifiedRange(aDisp, aCount), unifiedRange(bDisp, bCount)))
+		for _, l := range hunk {
+			switch l.tag {
+			case ' ':
+				sb.WriteString(" " + l.text)
+			case '-':
+				sb.WriteString("-" + l.text)
+			case '+':
+				sb.WriteString("+" + l.text)
+			}
+			sb.WriteString("\n")
+		}
+	}
+	return sb.String(), nil
+}
+
+// groupHunks groups annotated lines into hunks: each change region plus up
+// to ctx lines of context before and after; regions closer than 2*ctx lines
+// are merged into a single hunk.
+func groupHunks(lines []line, ctx int) [][]line {
+	var hunks [][]line
+	i := 0
+	for i < len(lines) {
+		if lines[i].tag == ' ' {
+			i++
+			continue
+		}
+		start := i
+		end := i
+		for end < len(lines) && lines[end].tag != ' ' {
+			end++
+		}
+		// merge while the next change is within 2*ctx lines
+		for {
+			ctxEnd := end
+			for ctxEnd < len(lines) && ctxEnd-end < 2*ctx && lines[ctxEnd].tag == ' ' {
+				ctxEnd++
+			}
+			if ctxEnd < len(lines) && lines[ctxEnd].tag != ' ' {
+				end = ctxEnd
+				for end < len(lines) && lines[end].tag != ' ' {
+					end++
+				}
+				continue
+			}
+			// final: include up to ctx context lines after the change
+			trail := end
+			for trail < len(lines) && trail-end < ctx && lines[trail].tag == ' ' {
+				trail++
+			}
+			hunks = append(hunks, lines[maxInt(0, start-ctx):trail])
+			i = trail
+			break
+		}
+	}
+	return hunks
+}
+
+// hunkRange computes the 1-based display range of a hunk on each side.
+func hunkRange(hunk []line) (aDisp, aCount, bDisp, bCount int) {
+	first := hunk[0]
+	aStart, bStart := first.a, first.b
+	if aStart < 0 {
+		aStart = first.b
+	}
+	if bStart < 0 {
+		bStart = first.a
+	}
+	for _, l := range hunk {
+		if l.a >= 0 {
+			aCount++
+		}
+		if l.b >= 0 {
+			bCount++
+		}
+	}
+	aDisp, bDisp = aStart+1, bStart+1
+	if aCount == 0 {
+		aDisp = bStart
+	}
+	if bCount == 0 {
+		bDisp = aStart
+	}
+	return aDisp, aCount, bDisp, bCount
+}
+
+// unifiedRange renders "N" or "N,M" per the unified diff spec (count is
+// omitted when 1, always shown when 0).
+func unifiedRange(start, count int) string {
+	if count == 1 {
+		return strconv.Itoa(start)
+	}
+	return fmt.Sprintf("%d,%d", start, count)
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 // SideBySide renders the diff in two-column form, truncating each column

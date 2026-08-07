@@ -2,11 +2,13 @@ package commands
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/spf13/cobra"
 
 	"github.com/sobhit-singh/xmlx/internal/extract"
 	"github.com/sobhit-singh/xmlx/internal/serializer"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
@@ -31,6 +33,7 @@ Examples:
   cat input.xml | xmlx extract "//chapter"`,
 		Args: cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			start := time.Now()
 			return withParsedDoc(cmd, args[1:], func(doc *models.XMLDocument) error {
 				outDoc, err := extract.Extract(doc, args[0], rootName)
 				if err != nil {
@@ -46,7 +49,11 @@ Examples:
 				if err != nil {
 					return err
 				}
-				return writeOutput(cmd, append(data, '\n'), output)
+				if werr := writeOutput(cmd, append(data, '\n'), output); werr != nil {
+					return werr
+				}
+				summaryf(cmd, "%s extracted to <%s> in %s", ux.Count(len(outDoc.Root.Children)), ux.Cyan(rootName), ux.Cyan(ux.Duration(time.Since(start))))
+				return nil
 			})
 		},
 	}

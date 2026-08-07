@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/jedib0t/go-pretty/v6/table"
+	"github.com/sobhit-singh/xmlx/internal/ux"
 	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
@@ -101,19 +102,53 @@ func (r *Renderer) RenderStats(stats *models.XMLStats) error {
 		return r.RenderJSON(stats)
 	}
 
-	headers := []string{"Metric", "Value"}
-	rows := [][]string{
-		{"File Size", fmt.Sprintf("%d bytes", stats.FileSize)},
-		{"Encoding", stats.Encoding},
-		{"Node Count", fmt.Sprintf("%d", stats.NodeCount)},
-		{"Attribute Count", fmt.Sprintf("%d", stats.AttributeCount)},
-		{"Namespace Count", fmt.Sprintf("%d", stats.NamespaceCount)},
-		{"Comment Count", fmt.Sprintf("%d", stats.CommentCount)},
-		{"CDATA Count", fmt.Sprintf("%d", stats.CDATACount)},
-		{"Processing Instructions", fmt.Sprintf("%d", stats.ProcessingInstructions)},
-		{"Max Depth", fmt.Sprintf("%d", stats.MaxDepth)},
-		{"Parse Time", fmt.Sprintf("%v", stats.ParseTime)},
+	var b strings.Builder
+	write := func(format string, args ...interface{}) {
+		fmt.Fprintf(&b, format, args...)
+		b.WriteString("\n")
 	}
 
-	return r.RenderTable(headers, rows)
+	b.WriteString(ux.Bold(ux.Cyan("XML Statistics")))
+	b.WriteString("\n")
+	b.WriteString(ux.Dim(strings.Repeat("─", 44)))
+	b.WriteString("\n")
+
+	// Document
+	write(ux.Bold("Document"))
+	write("  %-16s %s", ux.Bold("File size"), ux.HumanBytes(stats.FileSize))
+	write("  %-16s %s", ux.Bold("Encoding"), stats.Encoding)
+
+	// Structure
+	write("")
+	write(ux.Bold("Structure"))
+	write("  %-16s %s", ux.Bold("Elements"), ux.Count(stats.NodeCount))
+	write("  %-16s %s", ux.Bold("Attributes"), ux.Count(stats.AttributeCount))
+	write("  %-16s %s", ux.Bold("Namespaces"), ux.Count(stats.NamespaceCount))
+	write("  %-16s %s", ux.Bold("Max depth"), ux.Count(stats.MaxDepth))
+
+	// Content
+	write("")
+	write(ux.Bold("Content"))
+	write("  %-16s %s", ux.Bold("Comments"), ux.Count(stats.CommentCount))
+	write("  %-16s %s", ux.Bold("CDATA sections"), ux.Count(stats.CDATACount))
+	write("  %-16s %s", ux.Bold("PIs"), ux.Count(stats.ProcessingInstructions))
+
+	// Performance
+	write("")
+	write(ux.Bold("Performance"))
+	write("  %-16s %s", ux.Bold("Parse time"), ux.Cyan(ux.Duration(stats.ParseTime)))
+	throughput := "—"
+	if stats.FileSize > 0 && stats.ParseTime > 0 {
+		throughput = ux.Green(fmt.Sprintf("%s/s", ux.HumanBytes(int64(float64(stats.FileSize)/stats.ParseTime.Seconds()))))
+	}
+	write("  %-16s %s", ux.Bold("Throughput"), throughput)
+	if stats.NodeCount > 0 && stats.ParseTime > 0 {
+		write("  %-16s %s", ux.Bold("Elements/s"), ux.Green(ux.Count(int(float64(stats.NodeCount)/stats.ParseTime.Seconds()))))
+	}
+
+	if r.output.Quiet {
+		return nil
+	}
+	_, err := io.WriteString(r.output.Writer, b.String())
+	return err
 }
