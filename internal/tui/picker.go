@@ -134,11 +134,12 @@ func (m *Model) renderPicker(height int) string {
 		if e.isDir {
 			name += "/"
 		}
-		if i == m.pickIdx {
+		switch {
+		case i == m.pickIdx:
 			sb.WriteString(selStyle.Render("▸ "+name) + "\n")
-		} else if e.name == ".." {
+		case e.name == "..":
 			sb.WriteString("  " + dimStyle.Render(name) + "\n")
-		} else {
+		default:
 			sb.WriteString("  " + name + "\n")
 		}
 	}

@@ -11,10 +11,10 @@ import (
 
 func TestPicker_Listing(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "two.xml"), []byte("<s/>"), 0o644)
-	os.WriteFile(filepath.Join(dir, "one.xml"), []byte("<r/>"), 0o644)
-	os.WriteFile(filepath.Join(dir, "skip.txt"), []byte("x"), 0o644)
-	os.MkdirAll(filepath.Join(dir, "sub"), 0o755)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "two.xml"), []byte("<s/>"), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "one.xml"), []byte("<r/>"), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "skip.txt"), []byte("x"), 0o644))
+	require.NoError(t, os.MkdirAll(filepath.Join(dir, "sub"), 0o755))
 
 	m := newTestModel(t)
 	m.dir = dir
@@ -30,7 +30,7 @@ func TestPicker_Listing(t *testing.T) {
 func TestPicker_OpenKeyFlow(t *testing.T) {
 	dir := t.TempDir()
 	xmlPath := filepath.Join(dir, "one.xml")
-	os.WriteFile(xmlPath, []byte("<r><x/></r>"), 0o644)
+	require.NoError(t, os.WriteFile(xmlPath, []byte("<r><x/></r>"), 0o644))
 
 	m := NewModel(parseTestDoc(t), xmlPath)
 
@@ -51,8 +51,8 @@ func TestPicker_OpenKeyFlow(t *testing.T) {
 func TestPicker_DirNavigation(t *testing.T) {
 	dir := t.TempDir()
 	sub := filepath.Join(dir, "sub")
-	os.MkdirAll(sub, 0o755)
-	os.WriteFile(filepath.Join(sub, "deep.xml"), []byte("<d/>"), 0o644)
+	require.NoError(t, os.MkdirAll(sub, 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(sub, "deep.xml"), []byte("<d/>"), 0o644))
 
 	m := newTestModel(t)
 	m.dir = dir
@@ -74,7 +74,7 @@ func TestPicker_DirNavigation(t *testing.T) {
 
 func TestPicker_ParseErrorStaysInPicker(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "bad.xml"), []byte("<r>"), 0o644)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "bad.xml"), []byte("<r>"), 0o644))
 
 	m := newTestModel(t)
 	m.dir = dir
@@ -99,7 +99,7 @@ func TestPicker_EscAndQClose(t *testing.T) {
 
 func TestPicker_ViewRendersListing(t *testing.T) {
 	dir := t.TempDir()
-	os.WriteFile(filepath.Join(dir, "one.xml"), []byte("<r/>"), 0o644)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "one.xml"), []byte("<r/>"), 0o644))
 
 	m := NewModel(parseTestDoc(t), filepath.Join(dir, "one.xml"))
 	_, _ = m.Update(key("o"))

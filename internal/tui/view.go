@@ -308,18 +308,18 @@ func (m *Model) renderQueryBar(_ int) string {
 
 func (m *Model) renderStatusBar(width int) string {
 	left := ""
-	if m.statusMsg != "" && time.Now().Before(m.statusUntil) {
+	switch {
+	case m.statusMsg != "" && time.Now().Before(m.statusUntil):
 		left = m.statusMsg
-	} else if m.mode == ModeFilePicker {
+	case m.mode == ModeFilePicker:
 		left = m.pickerHint()
-	} else {
+	default:
 		keys := "↑↓/j k move · →/l expand · ←/h collapse · g/G top/bottom · / xpath · n search · o open · ? help · q quit"
 		if m.mode == ModeSearch && m.query != "" {
 			keys = fmt.Sprintf("%d/%d match · n/N next/prev · Enter apply · Esc clear", m.searchIdx+1, len(m.searchMatches))
 		}
 		left = keys
 	}
-	left = dimStyle.Render(left)
 	left = lipgloss.NewStyle().Width(width - 2).Render(left)
 	return statusStyle.Render(left)
 }
