@@ -13,7 +13,7 @@ func TestCommandRegistry_Register(t *testing.T) {
 
 	cmd := &cobra.Command{
 		Use: "test",
-		Run: func(cmd *cobra.Command, args []string) {},
+		Run: func(_ *cobra.Command, _ []string) {},
 	}
 
 	err := registry.Register(cmd)
@@ -44,8 +44,8 @@ func TestCommandRegistry_List(t *testing.T) {
 	cmd1 := &cobra.Command{Use: "cmd1"}
 	cmd2 := &cobra.Command{Use: "cmd2"}
 
-	registry.Register(cmd1)
-	registry.Register(cmd2)
+	require.NoError(t, registry.Register(cmd1))
+	require.NoError(t, registry.Register(cmd2))
 
 	cmds := registry.List()
 	assert.Len(t, cmds, 2)
@@ -70,7 +70,7 @@ func (p *mockPlugin) Description() string {
 func (p *mockPlugin) Register(registry CommandRegistry) error {
 	cmd := &cobra.Command{
 		Use: p.name,
-		Run: func(cmd *cobra.Command, args []string) {},
+		Run: func(_ *cobra.Command, _ []string) {},
 	}
 	return registry.Register(cmd)
 }
@@ -100,8 +100,8 @@ func TestPluginManager_ListPlugins(t *testing.T) {
 	plugin1 := &mockPlugin{name: "plugin1"}
 	plugin2 := &mockPlugin{name: "plugin2"}
 
-	pm.LoadPlugin(plugin1)
-	pm.LoadPlugin(plugin2)
+	require.NoError(t, pm.LoadPlugin(plugin1))
+	require.NoError(t, pm.LoadPlugin(plugin2))
 
 	plugins := pm.ListPlugins()
 	assert.Len(t, plugins, 2)

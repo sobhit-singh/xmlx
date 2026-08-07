@@ -85,7 +85,6 @@ type dtdParser struct {
 	src  string
 	pos  int
 	gram *Grammar
-	next int
 }
 
 // ParseSubset parses a block of DTD declarations (the contents of an
@@ -492,13 +491,6 @@ func (p *dtdParser) quoted() (string, error) {
 	return val, nil
 }
 
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
 // matcher matches a list of child names against a content model. It is
 // set-based: every node reports the set of indices reachable after
 // consuming its (possibly repeated) unit, chained through sequences and
@@ -517,13 +509,13 @@ func (m *matcher) ends(i int, model *ContentModel) []int {
 		return cached
 	}
 
-	max := model.Max
-	if max < 0 {
-		max = len(m.names) - i + 1
+	maxCount := model.Max
+	if maxCount < 0 {
+		maxCount = len(m.names) - i + 1
 	}
 	var result []int
 	level := map[int]bool{i: true}
-	for count := 0; count <= max && len(level) > 0; count++ {
+	for count := 0; count <= maxCount && len(level) > 0; count++ {
 		if count >= model.Min {
 			for idx := range level {
 				result = append(result, idx)
@@ -600,10 +592,9 @@ func keys(m map[int]bool) []int {
 
 // Validator checks a parsed document against a grammar.
 type Validator struct {
-	gram     *Grammar
-	errors   []string
-	ids      map[string]int
-	walkPath string
+	gram   *Grammar
+	errors []string
+	ids    map[string]int
 }
 
 // Validate checks every element of doc against g and returns a list of

@@ -64,8 +64,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git tag -a "${{ steps.version.outputs.version }}" -m "Release ${{ steps.version.outputs.version }}"
-          git push origin "${{ steps.version.outputs.version }}"
+          if git rev-parse -q --verify "refs/tags/${{ steps.version.outputs.version }}" >/dev/null; then
+            echo "tag already exists - nothing to do"
+          else
+            git tag -a "${{ steps.version.outputs.version }}" -m "Release ${{ steps.version.outputs.version }}"
+            git push origin "${{ steps.version.outputs.version }}"
+          fi
 
       - name: Build binaries
         if: steps.check.outputs.exists == 'false'
@@ -88,17 +92,18 @@ jobs:
         run: |
           cd dist
           for f in xmlx-*; do
-            os=$(echo "$f" | sed -E 's/xmlx-([a-z]+)-.*/\1/')
             base=${f%.exe}
+            os=$(echo "$base" | sed -E 's/xmlx-([a-z]+)-.*/\1/')
+            mv "$f" "$f.bin"
             mkdir -p "$base"
-            cp "$f" "$base/"
+            mv "$f.bin" "$base/$f"
             cp ../README.md ../LICENSE ../CHANGELOG.md "$base/"
             if [ "$os" = "windows" ]; then
               powershell -Command "Compress-Archive -Path '$base' -DestinationPath '$base.zip'"
             else
               tar -czf "$base.tar.gz" "$base"
             fi
-            rm -rf "$base" "$f"
+            rm -rf "$base"
           done
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt

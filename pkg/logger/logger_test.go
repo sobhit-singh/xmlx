@@ -12,7 +12,7 @@ func TestNew_SetsLevel(t *testing.T) {
 	assert.Equal(t, slog.LevelDebug, l.Level())
 }
 
-func TestLogger_Levels(t *testing.T) {
+func TestLogger_Levels(_ *testing.T) {
 	l := New(slog.LevelInfo)
 	l.Debug("hidden", "k", "v")
 	l.Info("shown", "k", "v")

@@ -163,11 +163,11 @@ func internalSubset(doctype string) string {
 	if open < 0 {
 		return ""
 	}
-	close := strings.LastIndex(doctype, "]")
-	if close <= open {
+	closeIdx := strings.LastIndex(doctype, "]")
+	if closeIdx <= open {
 		return ""
 	}
-	return doctype[open+1 : close]
+	return doctype[open+1 : closeIdx]
 }
 
 // readAll reads the full contents of r.

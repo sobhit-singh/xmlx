@@ -67,7 +67,8 @@ Examples:
 			// Prepare output
 			var outputFile io.Writer
 			var tmpFile *os.File
-			if inPlace {
+			switch {
+			case inPlace:
 				if inputFile == "" {
 					return fmt.Errorf("cannot use --in-place with stdin")
 				}
@@ -78,14 +79,14 @@ Examples:
 				}
 				defer tmpFile.Close()
 				outputFile = tmpFile
-			} else if output != "" {
+			case output != "":
 				outF, cerr := os.Create(output)
 				if cerr != nil {
 					return fmt.Errorf("failed to create output file: %w", cerr)
 				}
 				defer outF.Close()
 				outputFile = outF
-			} else {
+			default:
 				outputFile = cmd.OutOrStdout()
 			}
 

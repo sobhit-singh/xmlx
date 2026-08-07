@@ -52,7 +52,9 @@ func BenchmarkFormat(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		var output bytes.Buffer
-		f.Format(strings.NewReader(input), &output)
+		if err := f.Format(strings.NewReader(input), &output); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
@@ -68,7 +70,9 @@ func BenchmarkMinify(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		var output bytes.Buffer
-		f.Minify(strings.NewReader(input), &output)
+		if err := f.Minify(strings.NewReader(input), &output); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 

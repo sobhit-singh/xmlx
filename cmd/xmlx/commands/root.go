@@ -2,13 +2,7 @@ package commands
 
 import (
 	"fmt"
-	"io"
-	"os"
 
-	"log/slog"
-
-	"github.com/sobhit-singh/xmlx/pkg/logger"
-	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
 )
 
@@ -23,7 +17,6 @@ type GlobalFlags struct {
 }
 
 var globalFlags GlobalFlags
-var log *logger.Logger
 var Version = "0.1.0"
 
 // NewRootCommand creates the root cobra command
@@ -50,19 +43,6 @@ Examples:
   cat input.xml | xmlx minify`,
 		Version:      Version,
 		SilenceUsage: true,
-		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
-			// Initialize logger based on flags
-			level := slog.LevelInfo
-			if globalFlags.Debug {
-				level = slog.LevelDebug
-			} else if globalFlags.Verbose {
-				level = slog.LevelInfo
-			} else if globalFlags.Quiet {
-				level = slog.LevelError
-			}
-			log = logger.New(level)
-			return nil
-		},
 	}
 
 	// Global flags
@@ -101,7 +81,7 @@ func NewVersionCommand() *cobra.Command {
 	return &cobra.Command{
 		Use:   "version",
 		Short: "Show version information",
-		Run: func(cmd *cobra.Command, args []string) {
+		Run: func(cmd *cobra.Command, _ []string) {
 			fmt.Fprintf(cmd.OutOrStdout(), "xmlx version %s\n", Version)
 		},
 	}
@@ -112,57 +92,15 @@ func newHelpCommand(parent *cobra.Command) *cobra.Command {
 		Use:    "help [command]",
 		Short:  "Help about any command",
 		Hidden: true,
-		Run: func(cmd *cobra.Command, args []string) {
+		Run: func(_ *cobra.Command, args []string) {
 			if len(args) > 0 {
 				target, _, _ := parent.Find(args)
 				if target != nil {
-					target.Help()
+					_ = target.Help()
 					return
 				}
 			}
-			parent.Help()
+			_ = parent.Help()
 		},
-	}
-}
-
-// getLogger returns the global logger
-func getLogger() *logger.Logger {
-	if log == nil {
-		log = logger.New(slog.LevelInfo)
-	}
-	return log
-}
-
-// exitWithError prints an error and exits
-func exitWithError(msg string, code int) {
-	fmt.Fprintf(os.Stderr, "Error: %s\n", msg)
-	os.Exit(code)
-}
-
-// openInput returns an io.ReadCloser for a path or stdin when empty
-func openInput(path string) (io.ReadCloser, error) {
-	if path == "" {
-		return io.NopCloser(os.Stdin), nil
-	}
-	f, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	return f, nil
-}
-
-// buildOutputModel constructs a models.Output from global flags
-func buildOutputModel(w io.Writer) *models.Output {
-	if w == nil {
-		w = os.Stdout
-	}
-	return &models.Output{
-		Writer:       w,
-		Format:       "text",
-		ColorEnabled: !globalFlags.NoColor,
-		Quiet:        globalFlags.Quiet,
-		Verbose:      globalFlags.Verbose,
-		Debug:        globalFlags.Debug,
-		JSONIndent:   2,
 	}
 }

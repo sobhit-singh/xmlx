@@ -50,7 +50,9 @@ func BenchmarkGetStats(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		e.GetStats(strings.NewReader(xml))
+		if _, err := e.GetStats(strings.NewReader(xml)); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 

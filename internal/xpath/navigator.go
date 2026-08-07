@@ -164,10 +164,7 @@ func (n *navigator) MoveToNextAttribute() bool {
 		return true
 	}
 	n.attrIdx++
-	if n.attrIdx >= len(n.attrNames) {
-		return false
-	}
-	return true
+	return n.attrIdx < len(n.attrNames)
 }
 
 // childCount returns the number of nodes in the flattened child list of e.

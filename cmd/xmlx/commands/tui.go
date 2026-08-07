@@ -30,7 +30,7 @@ XPath results update as you type.
 
 This command requires a terminal; it reads from stdin when no file is given.`,
 		Args: cobra.MaximumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(_ *cobra.Command, args []string) error {
 			var input *os.File
 			name := "stdin"
 			if len(args) > 0 {

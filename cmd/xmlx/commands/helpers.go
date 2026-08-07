@@ -167,7 +167,7 @@ func indentFor(minify bool) string {
 
 // withParsedDoc reads input (file or stdin), parses it, and calls fn with
 // the resulting document.
-func withParsedDoc(cmd *cobra.Command, args []string, fn func(*models.XMLDocument) error) error {
+func withParsedDoc(_ *cobra.Command, args []string, fn func(*models.XMLDocument) error) error {
 	data, err := readInput(args)
 	if err != nil {
 		return fmt.Errorf("failed to read input: %w", err)

@@ -11,14 +11,14 @@ import (
 	"github.com/sobhit-singh/xmlx/internal/serializer"
 )
 
-func parse(t *testing.T, xml string) *parser.DefaultParser {
+func newParser(t *testing.T) *parser.DefaultParser {
 	t.Helper()
 	return parser.NewDefaultParser()
 }
 
 func TestExtract(t *testing.T) {
 	xml := `<catalog><book id="1"><title>A</title></book><book id="2"><title>B</title></book><magazine/></catalog>`
-	doc, err := parse(t, xml).Parse(strings.NewReader(xml))
+	doc, err := newParser(t).Parse(strings.NewReader(xml))
 	require.NoError(t, err)
 
 	out, err := Extract(doc, "//book", "books")
@@ -33,7 +33,7 @@ func TestExtract(t *testing.T) {
 
 func TestExtract_Predicate(t *testing.T) {
 	xml := `<root><item id="1"/><item id="2"/></root>`
-	doc, err := parse(t, xml).Parse(strings.NewReader(xml))
+	doc, err := newParser(t).Parse(strings.NewReader(xml))
 	require.NoError(t, err)
 
 	out, err := Extract(doc, "//item[@id='2']", "root")
@@ -43,7 +43,7 @@ func TestExtract_Predicate(t *testing.T) {
 }
 
 func TestExtract_NoMatches(t *testing.T) {
-	doc, err := parse(t, `<root><a/></root>`).Parse(strings.NewReader(`<root><a/></root>`))
+	doc, err := newParser(t).Parse(strings.NewReader(`<root><a/></root>`))
 	require.NoError(t, err)
 	out, err := Extract(doc, "//nonexistent", "root")
 	require.NoError(t, err)
@@ -51,7 +51,7 @@ func TestExtract_NoMatches(t *testing.T) {
 }
 
 func TestExtract_InvalidExpr(t *testing.T) {
-	doc, err := parse(t, `<root/>`).Parse(strings.NewReader(`<root/>`))
+	doc, err := newParser(t).Parse(strings.NewReader(`<root/>`))
 	require.NoError(t, err)
 	_, err = Extract(doc, "//[", "root")
 	assert.Error(t, err)
