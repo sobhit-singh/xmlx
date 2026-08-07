@@ -28,6 +28,9 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m *Model) handleMouse(msg tea.MouseMsg) (tea.Model, tea.Cmd) {
+	if m.mode != ModeBrowse {
+		return m, nil
+	}
 	//nolint:staticcheck // bubbletea v0.27 API (Action/Button land in v1.0)
 	switch msg.Type {
 	case tea.MouseWheelUp: //nolint:staticcheck
@@ -52,12 +55,12 @@ func (m *Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	// global keys first
 	switch msg.String() {
 	case "ctrl+c", "q":
-		if m.mode == ModeXPath || m.mode == ModeSearch {
+		if m.mode == ModeXPath || m.mode == ModeSearch || m.mode == ModeFilePicker {
 			if msg.String() == "ctrl+c" {
 				m.quitting = true
 				return m, tea.Quit
 			}
-			// q closes the query bar first
+			// q closes the overlay first
 			m.mode = ModeBrowse
 			m.query = ""
 			return m, nil
@@ -73,6 +76,8 @@ func (m *Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleXPathKey(msg)
 	case ModeSearch:
 		return m.handleSearchKey(msg)
+	case ModeFilePicker:
+		return m.handlePickerKey(msg)
 	case ModeHelp:
 		if msg.String() == "esc" || msg.String() == "q" || msg.String() == "?" {
 			m.mode = ModeBrowse
@@ -108,6 +113,8 @@ func (m *Model) handleBrowseKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case "n":
 		m.mode = ModeSearch
 		m.query = ""
+	case "o":
+		m.openPicker()
 	case "?":
 		m.mode = ModeHelp
 	}
@@ -213,18 +220,22 @@ func (m *Model) View() string {
 	if width < 80 {
 		treeW = width
 	}
-	tree := treeBox.Width(treeW - 2).Render(m.renderTree(rows, bodyH-2))
-	var right string
-	if width >= 80 {
-		inspW := width - treeW - 3
-		right = inspectorBox.Width(inspW - 2).Render(m.renderInspector(bodyH - 2))
-	}
 
 	var body string
-	if width >= 80 {
-		body = lipgloss.JoinHorizontal(lipgloss.Top, tree, right)
+	if m.mode == ModeFilePicker {
+		body = pickerBox.Width(width - 2).Render(m.renderPicker(bodyH - 2))
 	} else {
-		body = tree
+		tree := treeBox.Width(treeW - 2).Render(m.renderTree(rows, bodyH-2))
+		var right string
+		if width >= 80 {
+			inspW := width - treeW - 3
+			right = inspectorBox.Width(inspW - 2).Render(m.renderInspector(bodyH - 2))
+		}
+		if width >= 80 {
+			body = lipgloss.JoinHorizontal(lipgloss.Top, tree, right)
+		} else {
+			body = tree
+		}
 	}
 	// ensure body height is bounded
 	bodyLines := strings.Count(body, "\n") + 1
@@ -257,7 +268,7 @@ func (m *Model) renderHeader(_ int) string {
 	if m.fileSize > 0 {
 		parts = append(parts, dimStyle.Render(humanBytes(m.fileSize)))
 	}
-	return headerStyle.Render(strings.Join(parts, "  Â·  "))
+	return headerStyle.Render(strings.Join(parts, "  ·  "))
 }
 
 func maxDepth(e *models.Element) int {
@@ -291,7 +302,7 @@ func (m *Model) renderQueryBar(_ int) string {
 	} else {
 		label = modeStyle.Render(" search ")
 	}
-	bar := queryStyle.Render(label + " " + m.query + "â–Ž")
+	bar := queryStyle.Render(label + " " + m.query + "▸")
 	return bar
 }
 
@@ -299,10 +310,12 @@ func (m *Model) renderStatusBar(width int) string {
 	left := ""
 	if m.statusMsg != "" && time.Now().Before(m.statusUntil) {
 		left = m.statusMsg
+	} else if m.mode == ModeFilePicker {
+		left = m.pickerHint()
 	} else {
-		keys := "↑↓/j k move · →/l expand · ←/h collapse · g/G top/bottom · / xpath · n search · ? help · q quit"
+		keys := "↑↓/j k move · →/l expand · ←/h collapse · g/G top/bottom · / xpath · n search · o open · ? help · q quit"
 		if m.mode == ModeSearch && m.query != "" {
-			keys = fmt.Sprintf("%d/%d match Â· n/N next/prev Â· Enter apply Â· Esc clear", m.searchIdx+1, len(m.searchMatches))
+			keys = fmt.Sprintf("%d/%d match · n/N next/prev · Enter apply · Esc clear", m.searchIdx+1, len(m.searchMatches))
 		}
 		left = keys
 	}

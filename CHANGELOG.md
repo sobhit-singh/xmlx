@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-08-07
+
+### Added
+- `tui --diff <left> <right>`: interactive side-by-side diff viewer (reuses `internal/diff`; n/N jump to next/previous change)
+- `tui` file browser: `o` opens another XML file from the current directory (dirs + `*.xml`, `..` parent navigation)
+
+### Removed
+- Dead code: `pkg/extensions` plugin registry, `pkg/logger`, unused error codes/fields, executor struct/interface layer, unused testdata fixtures (67 MB) and bash scripts
+- `muesli/termenv` direct dependency (UX colors are raw ANSI now)
+
 ## [0.3.0] - 2026-08-07
 
 ### Added

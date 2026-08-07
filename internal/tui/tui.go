@@ -2,6 +2,8 @@ package tui
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -18,6 +20,7 @@ const (
 	ModeXPath
 	ModeSearch
 	ModeHelp
+	ModeFilePicker
 )
 
 // Model is the BubbleTea explorer for XML documents.
@@ -44,6 +47,10 @@ type Model struct {
 	searchSet     map[*models.Element]bool
 	searchIdx     int
 
+	dir     string      // current directory for the file picker
+	entries []fileEntry // picker listing
+	pickIdx int
+
 	quitting    bool
 	err         error
 	statusMsg   string
@@ -53,20 +60,36 @@ type Model struct {
 // NewModel creates an explorer for doc, labeled with path.
 func NewModel(doc *models.XMLDocument, path string) *Model {
 	m := &Model{
-		doc:       doc,
-		path:      path,
-		expanded:  map[*models.Element]bool{},
-		matchSet:  map[*models.Element]bool{},
-		searchSet: map[*models.Element]bool{},
-		searchIdx: -1,
-		width:     80,
-		height:    24,
+		width:  80,
+		height: 24,
 	}
+	m.loadDoc(doc, path)
+	return m
+}
+
+// loadDoc swaps in a new document and resets all navigation state.
+func (m *Model) loadDoc(doc *models.XMLDocument, path string) {
+	m.doc = doc
+	m.path = path
+	m.cursor = nil
+	m.expanded = map[*models.Element]bool{}
+	m.matchSet = map[*models.Element]bool{}
+	m.searchSet = map[*models.Element]bool{}
+	m.matches = nil
+	m.searchMatches = nil
+	m.query = ""
+	m.searchIdx = -1
+	m.window = 0
+	m.fileSize = 0
+	m.total = 0
 	if doc != nil && doc.Root != nil {
 		m.expanded[doc.Root] = true
 		m.total = countElements(doc.Root)
 	}
-	return m
+	if fi, err := os.Stat(path); err == nil {
+		m.fileSize = fi.Size()
+	}
+	m.dir = filepath.Dir(path)
 }
 
 // Init implements tea.Model.

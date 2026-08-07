@@ -17,6 +17,41 @@ func doc(t *testing.T, xml string) *models.XMLDocument {
 	return d
 }
 
+func TestLines_Export(t *testing.T) {
+	a := doc(t, `<root><a>1</a></root>`)
+	b := doc(t, `<root><a>2</a><b/></root>`)
+
+	lines := Lines(a, b, Options{})
+	assert.NotEmpty(t, lines)
+	var added, removed int
+	for _, l := range lines {
+		switch l.Tag {
+		case '+':
+			added++
+			assert.GreaterOrEqual(t, l.B, 0)
+			assert.Equal(t, -1, l.A)
+		case '-':
+			removed++
+			assert.GreaterOrEqual(t, l.A, 0)
+			assert.Equal(t, -1, l.B)
+		case ' ':
+			assert.GreaterOrEqual(t, l.A, 0)
+			assert.GreaterOrEqual(t, l.B, 0)
+		}
+	}
+	assert.Greater(t, added, 0)
+	assert.Greater(t, removed, 0)
+}
+
+func TestLines_Identical(t *testing.T) {
+	xml := `<root><a>1</a></root>`
+	lines := Lines(doc(t, xml), doc(t, xml), Options{})
+	for _, l := range lines {
+		assert.Equal(t, byte(' '), l.Tag)
+	}
+	assert.NotEmpty(t, lines)
+}
+
 func TestCanonical_Basic(t *testing.T) {
 	lines := Canonical(doc(t, `<root><a>1</a><b/></root>`), Options{})
 	assert.Equal(t, []string{

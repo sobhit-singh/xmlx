@@ -210,6 +210,12 @@ command definitions themselves (`make docs`), so it never goes stale.
 
 ## Changelog
 
+### v0.3.1 — 2026-08-07
+
+- `tui --diff a.xml b.xml`: interactive side-by-side diff viewer
+- `tui`: file browser (`o` key) to open other XML files
+- Dead code, unused fixtures, and an unused dependency removed
+
 ### v0.3.0 — 2026-08-07
 
 - New commands: `convert` (JSON/YAML/CSV), `extract`, `split`, `merge`, `clean`, `tui`

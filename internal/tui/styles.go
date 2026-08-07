@@ -49,6 +49,16 @@ var (
 		BorderForeground(accent2).
 		Padding(1, 3).
 		Width(52)
+	diffBox = lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(red).
+		BorderTop(true).BorderBottom(true).BorderLeft(true).BorderRight(true).
+		Padding(0, 1)
+	pickerBox = lipgloss.NewStyle().
+			Border(lipgloss.RoundedBorder()).
+			BorderForeground(yellow).
+			BorderTop(true).BorderBottom(true).BorderLeft(true).BorderRight(true).
+			Padding(0, 1)
 
 	// Text styles.
 	titleStyle = lipgloss.NewStyle().Bold(true).Foreground(white)
@@ -61,4 +71,7 @@ var (
 	labelStyle = lipgloss.NewStyle().Foreground(gray).Bold(true)
 	errStyle   = lipgloss.NewStyle().Foreground(red)
 	keyStyle   = lipgloss.NewStyle().Foreground(accent2).Bold(true)
+
+	diffAdd = lipgloss.NewStyle().Foreground(green)
+	diffDel = lipgloss.NewStyle().Foreground(red)
 )

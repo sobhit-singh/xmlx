@@ -74,14 +74,19 @@ func pathsEqual(a, b []int) bool {
 
 // ensureVisible scrolls the window so the cursor row is on screen.
 func (m *Model) ensureVisible(idx, height int) {
-	if idx < m.window {
-		m.window = idx
+	ensureWindow(&m.window, idx, height)
+}
+
+// ensureWindow clamps window so that idx is within [window, window+height).
+func ensureWindow(window *int, idx, height int) {
+	if idx < *window {
+		*window = idx
 	}
-	if idx >= m.window+height {
-		m.window = idx - height + 1
+	if idx >= *window+height {
+		*window = idx - height + 1
 	}
-	if m.window < 0 {
-		m.window = 0
+	if *window < 0 {
+		*window = 0
 	}
 }
 

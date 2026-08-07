@@ -115,20 +115,6 @@ Shared data structures.
 - `XMLStats` - Statistics data
 - Options structs for commands
 
-#### logger
-Logging infrastructure.
-
-- `Logger` struct - Wraps slog
-- Level-based filtering
-- Consistent error/info/debug output
-
-#### extensions
-Plugin system (Phase 3).
-
-- `CommandRegistry` interface
-- Plugin registration
-- Command factory pattern
-
 ## Design Patterns
 
 ### Dependency Injection
@@ -365,11 +351,12 @@ push so platform-specific build failures surface before a release is cut.
 
 ### Phase 3
 
-- [ ] JSON/YAML/CSV conversion
-- [ ] XML split/merge
-- [ ] XSD/DTD validation
-- [ ] Performance profiling and benchmarks
-- [ ] Interactive TUI with BubbleTea
+- [x] JSON/YAML/CSV conversion
+- [x] XML split/merge
+- [x] XSD/DTD validation
+- [x] Performance profiling and benchmarks
+- [x] Interactive TUI with BubbleTea
+- [x] Interactive diff viewer and file browser (v0.3.1)
 
 ## References
 

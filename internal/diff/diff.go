@@ -301,6 +301,25 @@ func Changes(a, b *models.XMLDocument, opts Options) ([]Change, error) {
 	return out, nil
 }
 
+// Line is one annotated line of a diff, for interactive renderers.
+type Line struct {
+	A, B int    // 0-based line numbers on each side; -1 when absent
+	Text string // canonical text
+	Tag  byte   // ' ' unchanged, '-' removed, '+' added
+}
+
+// Lines annotates the canonical forms of a and b into a single sequence.
+func Lines(a, b *models.XMLDocument, opts Options) []Line {
+	aLines := Canonical(a, opts)
+	bLines := Canonical(b, opts)
+	src := annotate(aLines, bLines, opcodes(aLines, bLines))
+	out := make([]Line, len(src))
+	for i, l := range src {
+		out[i] = Line{A: l.a, B: l.b, Text: l.text, Tag: l.tag}
+	}
+	return out
+}
+
 func padColumn(s string, width int) string {
 	if width <= 0 {
 		return s

@@ -34,7 +34,7 @@ honest: items are only marked done when the code and tests exist.
 - Object pooling / caching layers — no measured need; benchmarks would drive this
 - "2x faster" target — benchmarks are now real; optimize only against evidence
 
-## Phase 3: Interactive Features — v0.3.0 (Mostly Complete)
+## Phase 3: Interactive Features — v0.3.0 (Complete)
 
 - [x] BubbleTea-based interactive mode (`tui`)
 - [x] Interactive tree explorer with vim-style navigation (j/k, h/l, g/G)
@@ -42,8 +42,8 @@ honest: items are only marked done when the code and tests exist.
 - [x] Property inspector (attributes, text, children, depth)
 - [x] Syntax highlighting (element/attribute/text colors via lipgloss)
 - [x] Tree folding/unfolding
-- [ ] Interactive diff viewer (planned: reuse `internal/diff` inside the TUI)
-- [ ] File browser (open files from within the TUI)
+- [x] Interactive diff viewer (`tui --diff a.xml b.xml`, reuses `internal/diff`)
+- [x] File browser (open files from within the TUI, `o` key)
 
 ## Phase 4: Enterprise Features (Planned — v0.4.0+)
 
@@ -67,7 +67,6 @@ honest: items are only marked done when the code and tests exist.
 - [x] Phase 1–3 features complete
 - [ ] 90%+ test coverage (currently ~85%)
 - [ ] Stable CLI API (no breaking changes for one minor cycle)
-- [ ] Interactive diff viewer + file browser (Phase 3 leftovers)
 - [ ] XSD/RelaxNG decision documented (support or explicit non-goal)
 
 ## Development Priorities
@@ -75,8 +74,8 @@ honest: items are only marked done when the code and tests exist.
 ### Current (Q3 2026)
 
 1. Release automation polish (release notes, checksums)
-2. Phase 3 leftovers (interactive diff viewer)
-3. Coverage to 90%
+2. Coverage to 90%
+3. Phase 4 planning (validation rules, SOAP/WSDL, HTTP API)
 
 ### Next (Q4 2026)
 

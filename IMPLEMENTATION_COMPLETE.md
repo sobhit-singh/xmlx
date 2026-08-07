@@ -330,10 +330,9 @@ See [DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) for detailed instructions.
 - Performance optimization
 
 ### Phase 3 (v0.3.0)
-- Interactive TUI (BubbleTea)
-- Advanced validation (XSD, DTD)
-- Enterprise features
-- Deployment options
+- Interactive TUI (BubbleTea) with live XPath, search, file browser, diff viewer
+- DTD validation (XSD explicitly deferred — no pure-Go validator)
+- Batch + conversion + transform commands
 
 ### v1.0.0
 - Stable API
@@ -386,16 +385,17 @@ MIT License - See [LICENSE](LICENSE)
 - [ ] Test in real-world scenarios
 
 ### Short Term (Phase 3)
-- [ ] JSON/YAML conversion
-- [ ] XSD/DTD validation
-- [ ] Performance optimization and benchmarks
-- [ ] Interactive TUI
+- [x] JSON/YAML/CSV conversion
+- [x] DTD validation (XSD deferred)
+- [x] Performance optimization and benchmarks
+- [x] Interactive TUI
+- [x] Interactive diff viewer + file browser
 
-### Medium Term (Phase 3)
-- [ ] Interactive TUI
-- [ ] Enterprise features
-- [ ] Plugin marketplace
-- [ ] Web interface
+### Medium Term (Phase 4)
+- [ ] Custom validation rules
+- [ ] SOAP/WSDL tooling
+- [ ] Docker image
+- [ ] HTTP API server
 
 ## Conclusion
 
