@@ -7,6 +7,9 @@ Everything you need to use and extend `xmlx`.
 | Document | What it covers |
 |----------|----------------|
 | [CLI Reference](CLI_REFERENCE.md) | Every command, flag, and example — **generated** from the command definitions (`make docs`) |
+| [Installation](INSTALLATION.md) | Per-platform install from automatic binary releases, checksums |
+| [Releasing](RELEASING.md) | How releases work: bump `VERSION`, push, done |
+| [Performance](PERFORMANCE.md) | Real benchmark numbers (generated docs) |
 | [README](../README.md) | Quick start, feature overview, installation |
 
 ## Project Docs

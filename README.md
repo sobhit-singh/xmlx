@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/sobhit-singh/xmlx)](https://go.dev)
 [![CI](https://github.com/sobhit-singh/xmlx/actions/workflows/ci.yml/badge.svg)](https://github.com/sobhit-singh/xmlx/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/sobhit-singh/xmlx)](https://github.com/sobhit-singh/xmlx/releases)
 [![Coverage](https://img.shields.io/badge/coverage-85%25-brightgreen)](https://github.com/sobhit-singh/xmlx)
 [![Go Report Card](https://goreportcard.com/badge/github.com/sobhit-singh/xmlx)](https://goreportcard.com/report/github.com/sobhit-singh/xmlx)
 
@@ -46,12 +47,26 @@ make build
 ### Using Go
 
 ```bash
-go install ./cmd/xmlx
+go install github.com/sobhit-singh/xmlx/cmd/xmlx@latest
 ```
 
 ### Without Go
 
-Download the prebuilt binary for your platform from the [Releases](https://github.com/sobhit-singh/xmlx/releases) page once the first release is cut.
+Releases are fully automatic — pushing to `master` publishes binaries for **6 platforms**
+(linux/darwin/windows × amd64/arm64) with per-platform archives, SHA256 checksums, and
+auto-generated patch notes. No build steps, no tagging. See [docs/RELEASING.md](docs/RELEASING.md).
+
+```bash
+# Linux (x86_64)
+curl -fsSL -o xmlx.tar.gz https://github.com/sobhit-singh/xmlx/releases/latest/download/xmlx-linux-amd64.tar.gz
+tar -xzf xmlx.tar.gz && sudo mv xmlx-linux-amd64/xmlx /usr/local/bin/xmlx
+```
+
+| Platform | Archive |
+|---|---|
+| Linux x86_64 / arm64 | `xmlx-linux-amd64.tar.gz` / `xmlx-linux-arm64.tar.gz` |
+| macOS Intel / Apple Silicon | `xmlx-darwin-amd64.tar.gz` / `xmlx-darwin-arm64.tar.gz` |
+| Windows 64-bit / ARM | `xmlx-windows-amd64.zip` / `xmlx-windows-arm64.zip` |
 
 ## Quick Start
 

@@ -9,39 +9,50 @@ This guide covers installation of xmlx from source and binary releases.
 
 ## Option 1: Download Binary (Easiest)
 
+Releases are published automatically for 6 platforms (linux/darwin/windows × amd64/arm64) as
+archives (`xmlx-<os>-<arch>.tar.gz` or `.zip`) with a `SHA256SUMS.txt` checksum file. Use
+the `releases/latest/download` URLs below so you always get the newest version.
+
 ### Windows
 
 ```powershell
 # Download latest release
-$url = "https://github.com/sobhit-singh/xmlx/releases/download/v0.1.0/xmlx-windows-amd64.exe"
-Invoke-WebRequest -Uri $url -OutFile xmlx.exe
+Invoke-WebRequest -Uri "https://github.com/sobhit-singh/xmlx/releases/latest/download/xmlx-windows-amd64.zip" -OutFile xmlx.zip
+Expand-Archive xmlx.zip -DestinationPath .
 
 # Add to PATH or run directly
-.\xmlx.exe --version
+.\xmlx-windows-amd64\xmlx.exe version
 ```
 
-### macOS
+### macOS (Intel or Apple Silicon)
 
 ```bash
-# Download and install
-wget https://github.com/sobhit-singh/xmlx/releases/download/v0.1.0/xmlx-darwin-amd64
-chmod +x xmlx-darwin-amd64
-sudo mv xmlx-darwin-amd64 /usr/local/bin/xmlx
+# Download and install (use xmlx-darwin-arm64 on Apple Silicon)
+wget https://github.com/sobhit-singh/xmlx/releases/latest/download/xmlx-darwin-amd64.tar.gz
+mkdir xmlx && tar -xzf xmlx-darwin-amd64.tar.gz -C xmlx
+sudo mv xmlx/xmlx /usr/local/bin/xmlx
 
 # Verify
-xmlx --version
+xmlx version
 ```
 
-### Linux
+### Linux (x86_64 or arm64)
 
 ```bash
-# Download and install
-wget https://github.com/sobhit-singh/xmlx/releases/download/v0.1.0/xmlx-linux-amd64
-chmod +x xmlx-linux-amd64
-sudo mv xmlx-linux-amd64 /usr/local/bin/xmlx
+# Download and install (use xmlx-linux-arm64 on ARM machines)
+wget https://github.com/sobhit-singh/xmlx/releases/latest/download/xmlx-linux-amd64.tar.gz
+mkdir xmlx && tar -xzf xmlx-linux-amd64.tar.gz -C xmlx
+sudo mv xmlx/xmlx /usr/local/bin/xmlx
 
 # Verify
-xmlx --version
+xmlx version
+```
+
+### Verify checksums
+
+```bash
+wget https://github.com/sobhit-singh/xmlx/releases/latest/download/SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt --ignore-missing
 ```
 
 ## Option 2: From Source

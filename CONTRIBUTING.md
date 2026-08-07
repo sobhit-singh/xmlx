@@ -376,13 +376,14 @@ go tool pprof cpu.prof
 
 ## Release Process
 
-Only maintainers perform releases:
+Releases are **fully automatic** — see [docs/RELEASING.md](docs/RELEASING.md):
 
-1. Update version in `main.go`
+1. Bump the version in the `VERSION` file at the repo root
 2. Update CHANGELOG.md
-3. Create git tag: `git tag v0.2.0`
-4. Push tag: `git push origin v0.2.0`
-5. GitHub Actions builds and releases
+3. Push to `master` — the release workflow tags `v<VERSION>`, builds binaries for all 6
+   platforms, publishes the release with auto-generated patch notes and checksums
+
+Nothing else is required; no manual tagging, no local builds.
 
 ## Code Review Process
 

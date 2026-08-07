@@ -1,6 +1,6 @@
 .PHONY: help build test lint fmt clean install bench cover docs release
 
-VERSION ?= 0.3.0
+VERSION ?= $(shell cat VERSION)
 BUILD_FLAGS := -ldflags "-X main.Version=$(VERSION)"
 
 help:
@@ -16,7 +16,7 @@ help:
 	@echo "  fmt         Format code"
 	@echo "  bench       Run benchmarks"
 	@echo "  docs        Regenerate docs/CLI_REFERENCE.md from command definitions"
-	@echo "  release     Tag and push a release (VERSION=x.y.z make release)"
+	@echo "  release     Manual fallback: tag v$$(VERSION) and push (see docs/RELEASING.md)"
 	@echo "  clean       Clean build artifacts"
 	@echo "  ci          Run all CI checks"
 
@@ -51,7 +51,7 @@ docs:
 	go run ./cmd/gendocs
 
 release:
-	@test -n "$(VERSION)" || (echo "VERSION is required: VERSION=1.2.3 make release" && exit 1)
+	@test -n "$(VERSION)" || (echo "VERSION file is empty" && exit 1)
 	git tag -a v$(VERSION) -m "Release v$(VERSION)"
 	git push origin master
 	git push origin v$(VERSION)

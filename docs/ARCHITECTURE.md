@@ -355,17 +355,18 @@ All logs go to `stderr` by default, preserving `stdout` for data.
 
 ### Build Artifacts
 
-- Linux: `xmlx-linux-amd64`, `xmlx-linux-arm64`
-- macOS: `xmlx-darwin-amd64`, `xmlx-darwin-arm64`
-- Windows: `xmlx-windows-amd64.exe`
+- Linux: `xmlx-linux-amd64.tar.gz`, `xmlx-linux-arm64.tar.gz`
+- macOS: `xmlx-darwin-amd64.tar.gz`, `xmlx-darwin-arm64.tar.gz`
+- Windows: `xmlx-windows-amd64.zip`, `xmlx-windows-arm64.zip`
+- Plus `SHA256SUMS.txt` for verification
 
 ### Release Process
 
-1. Tag release in git
-2. GitHub Actions builds binaries
-3. Create release with binaries
-4. Update homebrew formula
-5. Announce on channels
+Releases are fully automatic (see `docs/RELEASING.md`): pushing to `master` triggers the
+`release` workflow, which tags `v<VERSION>`, builds and archives the 6 platform binaries
+with README/LICENSE/CHANGELOG, generates checksums, and publishes the GitHub Release with
+auto-generated patch notes. The `build` workflow cross-compiles every platform on every
+push so platform-specific build failures surface before a release is cut.
 
 ## Future Enhancements
 

@@ -35,5 +35,5 @@ Single test: `go test -run TestName -v ./internal/<pkg>`
 - Coverage is measured at **~85%** total (`go test -coverprofile`); commands tests use `NewRootCommand()` with `SetArgs`/`SetOut`.
 - `validate` supports batch mode (multiple files) and DTD validation (`--strict` uses DOCTYPE internal subset, `--dtd <file>` an external grammar).
 - `docs/CLI_REFERENCE.md` is generated (`make docs` / `go run ./cmd/gendocs`) — never edit it by hand; edit command help texts instead.
-- Release: tag `v*` pushes trigger `.github/workflows/release.yml` (6 platform binaries + auto notes); `VERSION=x.y.z make release` tags and pushes.
+- Release: **fully automatic** — bump `VERSION` (repo root), push to master; the `release` workflow tags `v<VERSION>` if missing, builds 6 OS/arch binaries, archives with README/LICENSE/CHANGELOG, checksums, and auto-generated patch notes. Manual fallback: `git tag vX.Y.Z && git push origin vX.Y.Z`. Process documented in `docs/RELEASING.md`; `make release` is the manual fallback target.
 - `README.md`/`docs/` were rewritten to match reality in v0.2.0 — keep docs in sync with code; benchmark numbers are NOT published (old tables were fabricated).

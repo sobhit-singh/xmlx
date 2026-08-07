@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DTD validation (`internal/dtd`): DOCTYPE internal subsets and external DTD files (`--dtd`); content models (sequence/choice/repetition/mixed/EMPTY/ANY), ATTLIST checks (#REQUIRED, enumerations, ID uniqueness, IDREF references)
 - Interactive TUI (`tui` command, BubbleTea): vim-style tree navigation, live XPath query bar, element inspector
 - Benchmarks for parser, formatter, validator, xpath (real numbers in docs/PERFORMANCE.md)
-- Release automation: tag-triggered workflow building binaries for 6 OS/arch targets with auto-generated release notes; `VERSION=x.y.z make release`
+- Fully automatic releases: every push to master publishes binaries for 6 OS/arch targets (linux/darwin/windows × amd64/arm64) with per-platform archives, SHA256 checksums, and auto-generated patch notes — no manual tagging (see docs/RELEASING.md)
 
 ### Fixed
 - `validate --strict` now performs actual DTD validation (was a no-op)
