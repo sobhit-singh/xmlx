@@ -13,13 +13,19 @@ Complete reference for all xmlx commands and options.
 
 ## Table of Contents
 
+- [clean](#clean)
+- [convert](#convert)
 - [diff](#diff)
+- [extract](#extract)
 - [format](#format)
 - [inspect](#inspect)
+- [merge](#merge)
 - [minify](#minify)
 - [search](#search)
+- [split](#split)
 - [stats](#stats)
 - [tree](#tree)
+- [tui](#tui)
 - [validate](#validate)
 - [version](#version)
 - [xpath](#xpath)
@@ -53,6 +59,67 @@ xmlx stats --json input.xml | jq .
 # Disable colors for CI logs
 xmlx validate --no-color input.xml
 ```
+
+## clean
+
+Clean and normalize XML documents
+
+Clean normalizes an XML document: removes empty elements, trims text
+whitespace, and emits attributes in sorted order.
+
+Examples:
+  xmlx clean --remove-empty input.xml
+  xmlx clean --trim-text --sort-attrs input.xml
+  cat input.xml | xmlx clean --remove-empty --trim-text
+
+### Usage
+
+```
+xmlx clean [file] [flags]
+```
+
+### Flags
+
+| Flag | Description |
+|------|-------------|
+| `--minify` | Minified output |
+| `--remove-empty` | Remove elements with no content |
+| `--sort-attrs` | Sort attributes alphabetically |
+| `--trim-text` | Trim whitespace around element text |
+| `-o, --output` | Output file (default: stdout) |
+
+
+## convert
+
+Convert XML to other formats
+
+Convert translates XML documents to JSON, YAML, or CSV, and JSON back
+to XML.
+
+XML to JSON mapping (the standard convention):
+  - Attributes become keys prefixed with "@" (e.g. <book id="1"> -> "@id")
+  - Text content becomes the "#text" key when mixed with attributes or
+    child elements; a text-only leaf becomes a plain string
+  - Repeated child element names become JSON arrays
+  - The document is wrapped in its root element name: {"root": ...}
+
+  xmlx convert json input.xml
+  xmlx convert yaml input.xml
+  xmlx convert csv input.xml      # root's children become CSV records
+  xmlx convert xml input.json     # JSON back to XML (inverse mapping)
+
+### Usage
+
+```
+xmlx convert <json|yaml|csv|xml> [file] [flags]
+```
+
+### Flags
+
+| Flag | Description |
+|------|-------------|
+| `-o, --output` | Output file (default: stdout) |
+
 
 ## diff
 
@@ -93,6 +160,34 @@ xmlx diff <file1> <file2> [flags]
 | `--format` | Output format: unified, side-by-side, json (default unified) |
 | `--ignore-comments` | Ignore comment differences |
 | `--ignore-whitespace` | Trim whitespace in text before comparing |
+
+
+## extract
+
+Extract elements matching an XPath expression
+
+Extract selects elements matching an XPath expression and writes a new
+document containing them under a fresh root element.
+
+Examples:
+  xmlx extract "//book" catalog.xml
+  xmlx extract "//item[@id='1']" input.xml
+  xmlx extract --root results "//employee" input.xml
+  cat input.xml | xmlx extract "//chapter"
+
+### Usage
+
+```
+xmlx extract <xpath> [file] [flags]
+```
+
+### Flags
+
+| Flag | Description |
+|------|-------------|
+| `--minify` | Minified output |
+| `--root` | Name of the output root element (default root) |
+| `-o, --output` | Output file (default: stdout) |
 
 
 ## format
@@ -154,6 +249,33 @@ Examples:
 ```
 xmlx inspect [file]
 ```
+
+
+## merge
+
+Merge multiple XML documents into one
+
+Merge combines the children of each document's root element into a single
+document under the first document's root (attributes and namespace
+declarations are preserved from the first root). All documents must share
+the same root element name.
+
+Examples:
+  xmlx merge part1.xml part2.xml part3.xml > combined.xml
+  xmlx merge -o combined.xml *.xml
+
+### Usage
+
+```
+xmlx merge <file1> <file2> ... [flags]
+```
+
+### Flags
+
+| Flag | Description |
+|------|-------------|
+| `--minify` | Minified output |
+| `-o, --output` | Output file (default: stdout) |
 
 
 ## minify
@@ -231,6 +353,36 @@ xmlx search <pattern> [file...] [flags]
 | `--text` | Search element text (default) (default true) |
 
 
+## split
+
+Split a large XML document into chunks
+
+Split divides the children of a document's root element across multiple
+XML files. The root element (with its attributes and namespace
+declarations) is repeated in every chunk.
+
+Examples:
+  xmlx split --chunks 4 big.xml
+  xmlx split --max 1000 big.xml --output-dir chunks --prefix batch-
+  cat big.xml | xmlx split --chunks 2
+
+### Usage
+
+```
+xmlx split [file] [flags]
+```
+
+### Flags
+
+| Flag | Description |
+|------|-------------|
+| `--chunks` | Number of output documents |
+| `--max` | Maximum children per output document |
+| `--minify` | Minified output |
+| `--output-dir` | Directory for chunk files (default .) |
+| `--prefix` | Prefix for chunk file names (default chunk-) |
+
+
 ## stats
 
 Display XML statistics
@@ -295,39 +447,63 @@ xmlx tree [file] [flags]
 | `--depth` | Maximum tree depth (0 = unlimited) |
 
 
+## tui
+
+Interactively explore an XML document
+
+Launch an interactive terminal explorer for an XML document.
+
+The tree view supports vim-style navigation:
+  j/k          move up/down
+  h/l          collapse/expand the selected element
+  g/G          jump to top/bottom
+  /            open the live XPath query bar (Enter or Esc to close)
+  q/Ctrl+C     quit
+
+The right-hand pane shows the selected element's attributes and text.
+XPath results update as you type.
+
+This command requires a terminal; it reads from stdin when no file is given.
+
+### Usage
+
+```
+xmlx tui [file]
+```
+
+
 ## validate
 
 Validate well-formed XML
 
 Validate checks whether XML files are well-formed.
-Strict mode adds extra well-formedness checks on top of the
-standard ones.
 
-Note: XSD/DTD/RelaxNG schema validation is planned, not yet implemented.
+With --strict, documents carrying a DOCTYPE with an internal DTD subset are
+also validated against that grammar (element structure, required attributes,
+enumerations, ID uniqueness). Use --dtd FILE to validate against an external
+DTD instead.
 
-Use cases:
-  - Check XML well-formedness
-  - Pre-flight validation before processing
-  - Integration with CI/CD pipelines
-  - Batch validation of XML files
+Note: XSD and RelaxNG validation are planned, not yet implemented.
 
 Examples:
   xmlx validate input.xml
   xmlx validate --strict input.xml
+  xmlx validate --dtd schema.dtd input.xml
+  xmlx validate *.xml
   cat input.xml | xmlx validate
-  find . -name "*.xml" -exec xmlx validate {} \;
 
 ### Usage
 
 ```
-xmlx validate [file] [flags]
+xmlx validate [file...] [flags]
 ```
 
 ### Flags
 
 | Flag | Description |
 |------|-------------|
-| `--strict` | Enable strict validation |
+| `--dtd` | Validate against an external DTD file |
+| `--strict` | Also validate against the document's DTD (when present) |
 
 
 ## version

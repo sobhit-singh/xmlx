@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Go 1.22 CLI toolkit for XML (module `github.com/xmlx/xmlx`). Deps: `spf13/cobra`, `jedib0t/go-pretty/v6`, `stretchr/testify`.
+Go 1.22 CLI toolkit for XML (module `github.com/sobhit-singh/xmlx`). Deps: `spf13/cobra`, `jedib0t/go-pretty/v6`, `stretchr/testify`, `antchfx/xpath`, `pmezard/go-difflib`, `mattn/go-isatty`, `charmbracelet/bubbletea`, `charmbracelet/lipgloss`, `gopkg.in/yaml.v3`, `golang.org/x/text` (charsets).
 
 ## Commands
 
@@ -20,8 +20,8 @@ Single test: `go test -run TestName -v ./internal/<pkg>`
 ## Layout & architecture
 
 - `cmd/xmlx/main.go` — entry point; `main.Version` is ldflags-injected by the Makefile and forwarded to `commands.Version`. Building with plain `go build`/`go run` silently keeps version `0.1.0`.
-- `cmd/xmlx/commands/` — one cobra command per file, all registered in `root.go` (format, minify, validate, stats, tree, xpath, search, diff, inspect, version). Commands write output via `cmd.OutOrStdout()`/`cmd.ErrOrStderr()` so cobra tests can capture it; they must NOT call `os.Exit` inside `RunE` (return errors instead).
-- `internal/` — business logic: `parser`, `formatter`, `validator`, `executor`, `output`, `errors`, plus `xpath` (antchfx/xpath navigator over `models.Element`), `search` (matcher + recursive file walking), `diff` (canonical + unified/side-by-side/json).
+- `cmd/xmlx/commands/` — one cobra command per file, all registered in `root.go` (format, minify, validate, stats, tree, xpath, search, diff, inspect, convert, extract, split, merge, clean, tui, version). Commands write output via `cmd.OutOrStdout()`/`cmd.ErrOrStderr()` so cobra tests can capture it; they must NOT call `os.Exit` inside `RunE` (return errors instead). The `tui` command is the exception: it needs a real TTY, so it runs `tea.NewProgram` on `os.Stdin`/`os.Stdout` (test the `internal/tui` Model instead of the command).
+- `internal/` — business logic: `parser`, `formatter`, `validator`, `executor`, `output`, `errors`, plus `xpath` (antchfx/xpath navigator over `models.Element`), `search` (matcher + recursive file walking), `diff` (canonical + unified/side-by-side/json), `conversion` (XML↔JSON/YAML/CSV), `dtd` (grammar parser + content-model validator), `serializer` (DOM → XML, used by convert/extract/split/merge/clean), `extract`/`split`/`merge`/`cleaner` (transforms), `tui` (BubbleTea explorer; test the Model, not the command).
 - `pkg/` — public API for extensions: `models`, `logger`, `extensions` (plugin registry, currently unused by main).
 - Tests are co-located `*_test.go` per package, table-driven with testify `assert`/`require`. Fixtures live in `testdata/` (sample.xml, minified.xml, invalid.xml).
 
@@ -32,5 +32,8 @@ Single test: `go test -run TestName -v ./internal/<pkg>`
 - New commands: add `NewXxxCommand()` in `cmd/xmlx/commands/`, register in `root.go`, implement logic in a new `internal/xxx/` package with tests.
 - **Do not use `os.Exit` in command handlers**; return an `error` so cobra handles exit codes and tests can capture output.
 - Race detector needs gcc; on Windows dev boxes run `go test ./...` plain (CI runs `-race`).
-- Coverage is measured at **85.3%** total (`go test -coverprofile`); commands tests use `NewRootCommand()` with `SetArgs`/`SetOut`.
+- Coverage is measured at **~85%** total (`go test -coverprofile`); commands tests use `NewRootCommand()` with `SetArgs`/`SetOut`.
+- `validate` supports batch mode (multiple files) and DTD validation (`--strict` uses DOCTYPE internal subset, `--dtd <file>` an external grammar).
+- `docs/CLI_REFERENCE.md` is generated (`make docs` / `go run ./cmd/gendocs`) — never edit it by hand; edit command help texts instead.
+- Release: tag `v*` pushes trigger `.github/workflows/release.yml` (6 platform binaries + auto notes); `VERSION=x.y.z make release` tags and pushes.
 - `README.md`/`docs/` were rewritten to match reality in v0.2.0 — keep docs in sync with code; benchmark numbers are NOT published (old tables were fabricated).

@@ -11,6 +11,7 @@ type XMLDocument struct {
 	Encoding   string
 	Version    string
 	Standalone bool
+	DocType    string
 	Comments   []string
 	PIs        []ProcessingInstruction
 }

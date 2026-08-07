@@ -4,8 +4,8 @@ import (
 	"strconv"
 
 	"github.com/antchfx/xpath"
-	"github.com/xmlx/xmlx/internal/errors"
-	"github.com/xmlx/xmlx/pkg/models"
+	"github.com/sobhit-singh/xmlx/internal/errors"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // NodeKind describes what an XPath result node represents.

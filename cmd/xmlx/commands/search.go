@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/internal/search"
 	"github.com/spf13/cobra"
-	"github.com/xmlx/xmlx/internal/parser"
-	"github.com/xmlx/xmlx/internal/search"
 )
 
 // NewSearchCommand creates the search subcommand

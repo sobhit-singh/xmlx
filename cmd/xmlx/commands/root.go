@@ -7,9 +7,9 @@ import (
 
 	"log/slog"
 
+	"github.com/sobhit-singh/xmlx/pkg/logger"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
-	"github.com/xmlx/xmlx/pkg/logger"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 // GlobalFlags holds global command flags
@@ -48,7 +48,8 @@ Examples:
   xmlx validate input.xml
   xmlx xpath "//element[@attr='value']" input.xml
   cat input.xml | xmlx minify`,
-		Version: Version,
+		Version:      Version,
+		SilenceUsage: true,
 		PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 			// Initialize logger based on flags
 			level := slog.LevelInfo
@@ -82,6 +83,12 @@ Examples:
 	root.AddCommand(NewSearchCommand())
 	root.AddCommand(NewDiffCommand())
 	root.AddCommand(NewInspectCommand())
+	root.AddCommand(NewConvertCommand())
+	root.AddCommand(NewExtractCommand())
+	root.AddCommand(NewSplitCommand())
+	root.AddCommand(NewMergeCommand())
+	root.AddCommand(NewCleanCommand())
+	root.AddCommand(NewTUICommand())
 
 	// Add hidden help command for better UX
 	root.AddCommand(newHelpCommand(root))

@@ -140,7 +140,7 @@ make ci             # Run all checks
 
 ```bash
 # Clone the repository
-git clone https://github.com/xmlx/xmlx.git
+git clone https://github.com/sobhit-singh/xmlx.git
 cd xmlx
 
 # Build
@@ -301,7 +301,7 @@ Not published yet — early docs carried fabricated numbers which have been remo
 
 1. **Setup**
    ```bash
-   git clone https://github.com/xmlx/xmlx.git
+   git clone https://github.com/sobhit-singh/xmlx.git
    cd xmlx
    make test
    ```
@@ -358,8 +358,8 @@ See [ROADMAP.md](ROADMAP.md) for details.
 ## Getting Help
 
 - 📖 [Documentation](docs/)
-- 💬 [GitHub Discussions](https://github.com/xmlx/xmlx/discussions)
-- 🐛 [Report Issues](https://github.com/xmlx/xmlx/issues)
+- 💬 [GitHub Discussions](https://github.com/sobhit-singh/xmlx/discussions)
+- 🐛 [Report Issues](https://github.com/sobhit-singh/xmlx/issues)
 - 📧 Email: support@xmlx.dev
 
 ## Contributing
@@ -427,7 +427,7 @@ The architecture is designed to scale to 100+ commands and serve as the industry
 
 **Target Users**: Enterprise developers in Banking, Insurance, Healthcare, Telecom, Government
 
-**Repository**: https://github.com/xmlx/xmlx
+**Repository**: https://github.com/sobhit-singh/xmlx
 
 **Documentation**: Complete in `/docs/` directory
 

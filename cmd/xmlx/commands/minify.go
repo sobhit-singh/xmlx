@@ -5,9 +5,9 @@ import (
 	"io"
 	"os"
 
+	"github.com/sobhit-singh/xmlx/internal/formatter"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
-	"github.com/xmlx/xmlx/internal/formatter"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 // NewMinifyCommand creates the minify subcommand

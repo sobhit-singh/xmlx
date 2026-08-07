@@ -1,12 +1,14 @@
 package xpath
 
 import (
+	"fmt"
+	"strings"
 	"testing"
 
+	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/xmlx/xmlx/internal/parser"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 const testXML = `<?xml version="1.0"?>
@@ -196,4 +198,24 @@ func TestQuery_ConsecutiveTextContent(t *testing.T) {
 	require.Len(t, nodes, 1)
 	assert.Equal(t, TextResult, nodes[0].Kind)
 	assert.Contains(t, nodes[0].Value, "Hello")
+}
+
+func BenchmarkQuery(b *testing.B) {
+	var xml strings.Builder
+	xml.WriteString(`<catalog>`)
+	for i := 0; i < 1000; i++ {
+		fmt.Fprintf(&xml, `<book id="%d" kind="fiction"><title>Book %d</title><price>%d.99</price></book>`, i, i, i)
+	}
+	xml.WriteString(`</catalog>`)
+	doc, err := parser.NewDefaultParser().ParseString(xml.String())
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		if _, err := Query(doc, "//book[@kind='fiction']/title"); err != nil {
+			b.Fatal(err)
+		}
+	}
 }

@@ -1,11 +1,13 @@
 package validator
 
 import (
+	"bytes"
+	"fmt"
 	"strings"
 	"testing"
 
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/stretchr/testify/assert"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 func TestValidator_ValidValid(t *testing.T) {
@@ -74,11 +76,19 @@ func TestValidator_ValidateStrictEmptyDocument(t *testing.T) {
 }
 
 func BenchmarkValidate(b *testing.B) {
-	xml := `<?xml version="1.0"?><root><element>text</element></root>`
+	var xml strings.Builder
+	xml.WriteString(`<catalog>`)
+	for i := 0; i < 1000; i++ {
+		fmt.Fprintf(&xml, `<book id="%d"><title>Book %d</title><price>%d.99</price></book>`, i, i, i)
+	}
+	xml.WriteString(`</catalog>`)
 	v := NewValidator(models.ValidateOptions{})
-
+	data := []byte(xml.String())
+	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		v.Validate(strings.NewReader(xml))
+		if err := v.Validate(bytes.NewReader(data)); err != nil {
+			b.Fatal(err)
+		}
 	}
 }

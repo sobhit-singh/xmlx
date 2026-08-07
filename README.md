@@ -24,6 +24,9 @@ xmlx diff release.xml rc.xml
 - **XPath 1.0** — full expressions: paths, axes, predicates, functions (via [antchfx/xpath](https://github.com/antchfx/xpath))
 - **Streaming core** — `format`, `minify`, `validate`, `stats` process large files without loading them into memory
 - **Semantic diff** — canonical, formatting-insensitive comparison in unified / side-by-side / JSON formats
+- **Conversion** — XML to JSON/YAML/CSV and JSON back to XML
+- **DTD validation** — document structure validated against DOCTYPE internal subsets or external DTD files
+- **Interactive TUI** — vim-style tree explorer with a live XPath query bar
 - **Search** — text, attributes, element names; regex; case-insensitive by default; recursive with glob filtering
 - **Cross-platform** — Windows, macOS, Linux; legacy encodings (ISO-8859-1 and friends) decoded automatically
 - **CI-friendly** — clean exit codes, JSON output, TTY-aware colors, quiet mode
@@ -73,8 +76,9 @@ cat input.xml | xmlx minify            # comments are preserved
 
 ```bash
 xmlx validate input.xml                # well-formedness check
-xmlx validate --strict input.xml       # extra checks
-find . -name "*.xml" -exec xmlx validate {} \;
+xmlx validate --strict input.xml       # + DTD validation when a DOCTYPE is present
+xmlx validate --dtd schema.dtd input.xml  # validate against an external DTD
+xmlx validate *.xml                    # batch: per-file OK/ERROR report + summary
 ```
 
 ### Statistics
@@ -126,19 +130,54 @@ xmlx diff --ignore-whitespace --ignore-comments file1.xml file2.xml
 Diffs are semantic: attribute order, indentation, and whitespace-only text are
 normalized before comparison, so formatting changes never produce output.
 
+### Convert
+
+```bash
+xmlx convert json input.xml | jq .     # XML -> JSON (XML-JSON convention)
+xmlx convert yaml input.xml            # XML -> YAML
+xmlx convert csv catalog.xml           # XML -> CSV (records = root children)
+xmlx convert xml data.json             # JSON -> XML round-trip
+```
+
+The JSON mapping follows the standard XML-JSON convention: attributes become
+`@name` keys, element text becomes `#text`, and repeated child elements become
+arrays.
+
+### Extract, split, merge, clean
+
+```bash
+xmlx extract "//book[@kind='fiction']" catalog.xml   # pull matches into a new document
+xmlx split --chunks 4 big.xml --output-dir out/      # chunk children into 4 files
+xmlx split --max 1000 big.xml --output-dir out/      # at most 1000 children per file
+xmlx merge a.xml b.xml c.xml -o combined.xml         # merge under the first root
+xmlx clean --remove-empty --sort-attrs input.xml     # tidy up
+```
+
+### Interactive TUI
+
+```bash
+xmlx tui data.xml                     # explore with vim keys (j/k, h/l, / for XPath)
+```
+
 ## Command Reference
 
 | Command | Description |
 |---------|-------------|
 | `format` | Pretty-print XML |
 | `minify` | Strip whitespace-only text |
-| `validate` | Check well-formedness |
+| `validate` | Well-formedness + DTD validation, batch mode |
 | `stats` | Document statistics (JSON available) |
 | `tree` | Render the structure as an ASCII tree |
 | `inspect` | Quick document overview |
 | `xpath` | Evaluate XPath 1.0 expressions |
 | `search` | Search text, attributes, and names |
 | `diff` | Semantic comparison (3 output formats) |
+| `convert` | XML ↔ JSON, YAML, CSV |
+| `extract` | Pull elements matching an XPath into a new document |
+| `split` | Chunk a document into multiple files |
+| `merge` | Combine multiple XML files |
+| `clean` | Remove empty nodes, sort attributes, trim text |
+| `tui` | Interactive tree explorer with live XPath bar |
 | `version` | Print version information |
 
 Every command's flags and options are documented in the
@@ -149,9 +188,27 @@ command definitions themselves (`make docs`), so it never goes stale.
 
 - [CLI Reference](docs/CLI_REFERENCE.md) — every command, flag, and example
 - [Architecture](docs/ARCHITECTURE.md) — how the pieces fit together
+- [Performance](docs/PERFORMANCE.md) — real benchmark numbers
 - [Project Summary](PROJECT_SUMMARY.md) — status and design decisions
 - [Roadmap](ROADMAP.md) — where the project is heading
-- [Changelog](CHANGELOG.md) — release history
+- [Changelog](CHANGELOG.md) — full release history
+
+## Changelog
+
+### v0.3.0 — 2026-08-07
+
+- New commands: `convert` (JSON/YAML/CSV), `extract`, `split`, `merge`, `clean`, `tui`
+- `validate`: batch mode for multiple files + real DTD validation
+- Module renamed to `github.com/sobhit-singh/xmlx` — `go install` works for everyone
+- Release automation: tag-triggered builds for 6 platforms with auto-generated patch notes
+
+### v0.2.0 — 2026-08-05
+
+- Full XPath 1.0 engine, completed `search` and `diff` (semantic, 3 formats)
+- Namespace-aware parsing, legacy charset support, TTY-aware colors
+- 85% test coverage, honest docs (generated CLI reference)
+
+Full history in [CHANGELOG.md](CHANGELOG.md).
 
 ## Development
 
@@ -184,6 +241,14 @@ internal/
 ├── xpath/                # XPath 1.0 evaluator over the shared DOM
 ├── search/               # pattern matcher + recursive file walking
 ├── diff/                 # canonical serializer + Myers diff (unified/side-by-side/json)
+├── conversion/           # XML -> JSON/YAML/CSV, JSON -> XML
+├── dtd/                  # DTD grammar parser + document validator
+├── extract/              # element extraction from XPath results
+├── split/                # chunking large documents
+├── merge/                # combining documents
+├── cleaner/              # empty-node/attribute/text cleanup
+├── serializer/           # DOM -> XML serialization
+├── tui/                  # interactive BubbleTea explorer
 ├── output/               # table and JSON renderers
 └── errors/               # typed error taxonomy
 pkg/
@@ -211,6 +276,12 @@ surprises), JSON output, and a `jq`-like philosophy.
 The core pipeline commands (`format`, `minify`, `validate`, `stats`) are
 streaming and memory-efficient. `xpath`, `search`, `tree`, and `diff` build
 an in-memory DOM, which is the right trade for query-style workloads.
+
+**Can I validate against schemas?**
+
+DTD validation is built in (`validate --strict`, `validate --dtd`). XSD and
+RelaxNG are not supported — no mature pure-Go implementation exists, and
+binding libxml2 would break the single-binary promise.
 
 **Can I use xmlx with legacy encodings?**
 

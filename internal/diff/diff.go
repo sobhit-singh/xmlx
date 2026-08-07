@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/pmezard/go-difflib/difflib"
-	"github.com/xmlx/xmlx/pkg/models"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // Options controls what is compared.

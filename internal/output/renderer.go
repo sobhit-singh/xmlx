@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/jedib0t/go-pretty/v6/table"
-	"github.com/xmlx/xmlx/pkg/models"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // Renderer provides output rendering services

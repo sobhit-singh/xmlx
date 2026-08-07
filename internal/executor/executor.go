@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/xmlx/xmlx/internal/errors"
-	"github.com/xmlx/xmlx/internal/parser"
-	"github.com/xmlx/xmlx/pkg/models"
+	"github.com/sobhit-singh/xmlx/internal/errors"
+	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // Executor provides XML execution/analysis services

@@ -69,7 +69,7 @@ Panic: out of memory
 ### Initial Setup
 
 ```bash
-git clone https://github.com/xmlx/xmlx.git
+git clone https://github.com/sobhit-singh/xmlx.git
 cd xmlx
 make test        # Verify setup
 ```
@@ -168,7 +168,7 @@ package formatter
 
 import (
     "io"
-    "github.com/xmlx/xmlx/pkg/models"
+    "github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // Types
@@ -408,9 +408,9 @@ Only maintainers perform releases:
 
 ## Getting Help
 
-- 💬 [GitHub Discussions](https://github.com/xmlx/xmlx/discussions)
+- 💬 [GitHub Discussions](https://github.com/sobhit-singh/xmlx/discussions)
 - 📖 [Documentation](../docs/)
-- 🐛 [Issues](https://github.com/xmlx/xmlx/issues)
+- 🐛 [Issues](https://github.com/sobhit-singh/xmlx/issues)
 - 📧 Email: maintainers@xmlx.dev
 
 ## Recognition

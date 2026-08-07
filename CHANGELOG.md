@@ -7,13 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Planned for Phase 3
-- [ ] JSON/YAML conversion
-- [ ] XML splitting and merging
-- [ ] Namespace cleanup
-- [ ] Batch processing improvements
-- [ ] Interactive TUI with BubbleTea
-- [ ] XSD/DTD validation support
+## [0.3.0] - 2026-08-07
+
+### Added
+- Module renamed to `github.com/sobhit-singh/xmlx` (matches the repository; `go install github.com/sobhit-singh/xmlx/cmd/xmlx@latest` now works)
+- `convert` command: XML to JSON (XML-JSON convention: `@attr`, `#text`, repeated elements become arrays), YAML, and CSV; JSON to XML round-trip
+- `extract` command: pull elements matching an XPath into a new document
+- `split` command: chunk a document's children into N files (`--chunks`/`--max`)
+- `merge` command: combine multiple XML files under the first file's root
+- `clean` command: remove empty elements, sort attributes, trim text whitespace
+- `validate` batch mode: multiple files with per-file OK/ERROR reporting and a summary
+- DTD validation (`internal/dtd`): DOCTYPE internal subsets and external DTD files (`--dtd`); content models (sequence/choice/repetition/mixed/EMPTY/ANY), ATTLIST checks (#REQUIRED, enumerations, ID uniqueness, IDREF references)
+- Interactive TUI (`tui` command, BubbleTea): vim-style tree navigation, live XPath query bar, element inspector
+- Benchmarks for parser, formatter, validator, xpath (real numbers in docs/PERFORMANCE.md)
+- Release automation: tag-triggered workflow building binaries for 6 OS/arch targets with auto-generated release notes; `VERSION=x.y.z make release`
+
+### Fixed
+- `validate --strict` now performs actual DTD validation (was a no-op)
 
 ## [0.2.0] - 2026-08-05
 

@@ -2,6 +2,8 @@ package parser
 
 import (
 	"bytes"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -78,16 +80,13 @@ func TestDefaultParser_ParseNested(t *testing.T) {
 
 func BenchmarkParse(b *testing.B) {
 	p := NewDefaultParser()
-	xml := `<?xml version="1.0"?>
-<root>
-	<element attr="value">
-		<child>text</child>
-	</element>
-</root>`
-
+	xml := benchXML(1000)
+	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		p.ParseString(xml)
+		if _, err := p.Parse(strings.NewReader(xml)); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 
@@ -206,4 +205,15 @@ func TestDefaultParser_LegacyCharset(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "café", doc.Root.Text)
+}
+
+// benchXML builds a generated document of n records for benchmarks.
+func benchXML(n int) string {
+	var b strings.Builder
+	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?><catalog>`)
+	for i := 0; i < n; i++ {
+		fmt.Fprintf(&b, `<book id="%d" kind="fiction"><title>Book %d</title><author><name>Author %d</name><email>a%d@example.com</email></author><price currency="USD">%d.99</price><tags><tag>fiction</tag><tag>classic</tag></tags></book>`, i, i, i, i, i)
+	}
+	b.WriteString(`</catalog>`)
+	return b.String()
 }

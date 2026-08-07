@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 func TestFormatter_Format(t *testing.T) {

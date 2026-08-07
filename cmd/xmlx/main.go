@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/xmlx/xmlx/cmd/xmlx/commands"
+	"github.com/sobhit-singh/xmlx/cmd/xmlx/commands"
 )
 
 var (

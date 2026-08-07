@@ -13,7 +13,7 @@ This guide covers installation of xmlx from source and binary releases.
 
 ```powershell
 # Download latest release
-$url = "https://github.com/xmlx/xmlx/releases/download/v0.1.0/xmlx-windows-amd64.exe"
+$url = "https://github.com/sobhit-singh/xmlx/releases/download/v0.1.0/xmlx-windows-amd64.exe"
 Invoke-WebRequest -Uri $url -OutFile xmlx.exe
 
 # Add to PATH or run directly
@@ -24,7 +24,7 @@ Invoke-WebRequest -Uri $url -OutFile xmlx.exe
 
 ```bash
 # Download and install
-wget https://github.com/xmlx/xmlx/releases/download/v0.1.0/xmlx-darwin-amd64
+wget https://github.com/sobhit-singh/xmlx/releases/download/v0.1.0/xmlx-darwin-amd64
 chmod +x xmlx-darwin-amd64
 sudo mv xmlx-darwin-amd64 /usr/local/bin/xmlx
 
@@ -36,7 +36,7 @@ xmlx --version
 
 ```bash
 # Download and install
-wget https://github.com/xmlx/xmlx/releases/download/v0.1.0/xmlx-linux-amd64
+wget https://github.com/sobhit-singh/xmlx/releases/download/v0.1.0/xmlx-linux-amd64
 chmod +x xmlx-linux-amd64
 sudo mv xmlx-linux-amd64 /usr/local/bin/xmlx
 
@@ -49,7 +49,7 @@ xmlx --version
 ### Clone Repository
 
 ```bash
-git clone https://github.com/xmlx/xmlx.git
+git clone https://github.com/sobhit-singh/xmlx.git
 cd xmlx
 ```
 
@@ -79,10 +79,10 @@ xmlx --version
 
 ```bash
 # Install latest version
-go install github.com/xmlx/xmlx/cmd/xmlx@latest
+go install github.com/sobhit-singh/xmlx/cmd/xmlx@latest
 
 # Install specific version
-go install github.com/xmlx/xmlx/cmd/xmlx@v0.1.0
+go install github.com/sobhit-singh/xmlx/cmd/xmlx@v0.1.0
 
 # Verify
 xmlx --version
@@ -175,7 +175,7 @@ git checkout v0.1.0
 make build
 
 # Using Go
-go install github.com/xmlx/xmlx/cmd/xmlx@v0.1.0
+go install github.com/sobhit-singh/xmlx/cmd/xmlx@v0.1.0
 ```
 
 ## Next Steps
@@ -188,5 +188,5 @@ go install github.com/xmlx/xmlx/cmd/xmlx@v0.1.0
 ## Getting Help
 
 - 📖 [Full Documentation](../docs/)
-- 💬 [GitHub Discussions](https://github.com/xmlx/xmlx/discussions)
-- 🐛 [Report Issues](https://github.com/xmlx/xmlx/issues)
+- 💬 [GitHub Discussions](https://github.com/sobhit-singh/xmlx/discussions)
+- 🐛 [Report Issues](https://github.com/sobhit-singh/xmlx/issues)

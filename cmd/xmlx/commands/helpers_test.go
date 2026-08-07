@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 func TestRootName(t *testing.T) {

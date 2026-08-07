@@ -5,8 +5,8 @@ import (
 	"io"
 	"strings"
 
-	"github.com/xmlx/xmlx/internal/errors"
-	"github.com/xmlx/xmlx/pkg/models"
+	"github.com/sobhit-singh/xmlx/internal/errors"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // Formatter provides XML formatting services

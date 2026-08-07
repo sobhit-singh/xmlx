@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/internal/xpath"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
-	"github.com/xmlx/xmlx/internal/parser"
-	"github.com/xmlx/xmlx/internal/xpath"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 // NewXPathCommand creates the xpath subcommand

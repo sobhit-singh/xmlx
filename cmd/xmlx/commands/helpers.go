@@ -1,14 +1,18 @@
 package commands
 
 import (
+	"bytes"
 	"fmt"
+	"io"
 	"os"
 	"runtime"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
 	"github.com/mattn/go-isatty"
-	"github.com/xmlx/xmlx/pkg/models"
+	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/pkg/models"
+	"github.com/spf13/cobra"
 )
 
 // colorEnabled reports whether ANSI colors should be emitted for stdout.
@@ -131,4 +135,46 @@ func replaceFile(src, dst string) error {
 		return rmErr
 	}
 	return os.Rename(src, dst)
+}
+
+// readInput reads the file named by args[0] (or all of stdin when no file
+// is given) into memory.
+func readInput(args []string) ([]byte, error) {
+	if len(args) > 0 {
+		return os.ReadFile(args[0])
+	}
+	return io.ReadAll(os.Stdin)
+}
+
+// writeOutput writes data to path (when non-empty) or to the command's
+// stdout, so cobra tests can capture it.
+func writeOutput(cmd *cobra.Command, data []byte, path string) error {
+	if path != "" {
+		return os.WriteFile(path, data, 0o644)
+	}
+	_, err := cmd.OutOrStdout().Write(data)
+	return err
+}
+
+// indentFor returns the serializer indent unit for pretty (default) or
+// minified output.
+func indentFor(minify bool) string {
+	if minify {
+		return ""
+	}
+	return "  "
+}
+
+// withParsedDoc reads input (file or stdin), parses it, and calls fn with
+// the resulting document.
+func withParsedDoc(cmd *cobra.Command, args []string, fn func(*models.XMLDocument) error) error {
+	data, err := readInput(args)
+	if err != nil {
+		return fmt.Errorf("failed to read input: %w", err)
+	}
+	doc, err := parser.NewDefaultParser().Parse(bytes.NewReader(data))
+	if err != nil {
+		return fmt.Errorf("failed to parse input: %w", err)
+	}
+	return fn(doc)
 }

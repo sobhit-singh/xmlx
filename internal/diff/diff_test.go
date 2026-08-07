@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sobhit-singh/xmlx/internal/parser"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"github.com/xmlx/xmlx/internal/parser"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 func doc(t *testing.T, xml string) *models.XMLDocument {

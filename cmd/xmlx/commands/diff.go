@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sobhit-singh/xmlx/internal/diff"
+	"github.com/sobhit-singh/xmlx/internal/parser"
 	"github.com/spf13/cobra"
-	"github.com/xmlx/xmlx/internal/diff"
-	"github.com/xmlx/xmlx/internal/parser"
 )
 
 // NewDiffCommand creates the diff subcommand

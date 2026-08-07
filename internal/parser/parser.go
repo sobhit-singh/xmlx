@@ -7,8 +7,8 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/xmlx/xmlx/internal/errors"
-	"github.com/xmlx/xmlx/pkg/models"
+	"github.com/sobhit-singh/xmlx/internal/errors"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // Parser defines the interface for parsing XML
@@ -62,6 +62,9 @@ func (p *DefaultParser) Parse(r io.Reader) (*models.XMLDocument, error) {
 			} else {
 				doc.Comments = append(doc.Comments, string(t))
 			}
+
+		case xml.Directive:
+			doc.DocType = strings.TrimSpace(string(t))
 
 		case xml.StartElement:
 			elem := &models.Element{

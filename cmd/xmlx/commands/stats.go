@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/sobhit-singh/xmlx/internal/executor"
+	"github.com/sobhit-singh/xmlx/internal/output"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 	"github.com/spf13/cobra"
-	"github.com/xmlx/xmlx/internal/executor"
-	"github.com/xmlx/xmlx/internal/output"
-	"github.com/xmlx/xmlx/pkg/models"
 )
 
 // NewStatsCommand creates the stats subcommand

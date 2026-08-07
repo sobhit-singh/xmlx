@@ -111,22 +111,23 @@ xmlx/
 | Output | go-pretty |
 | Testing | testify |
 
-## Next Steps (Phase 2)
+## Phase 2 & 3 Status (Complete — v0.3.0)
 
-Planned, not started:
+Shipped in v0.3.0:
 
-- [ ] JSON/YAML/CSV conversion
-- [ ] XML split/merge
-- [ ] Batch processing conveniences
-- [ ] Extended validation (XSD, DTD)
-- [ ] Performance benchmarks
-- [ ] Interactive TUI (BubbleTea)
+- [x] JSON/YAML/CSV conversion + JSON→XML (`convert`)
+- [x] XML split / merge / extract / clean
+- [x] Batch validation (multiple files, per-file results)
+- [x] DTD validation (internal subset + external files)
+- [x] Real performance benchmarks (parser, formatter, validator, xpath)
+- [x] Interactive TUI (BubbleTea): tree explorer, live XPath bar, inspector
+- [x] Release automation (tag-triggered multi-platform builds + auto notes)
 
 ## Test Coverage
 
-- ✅ Unit tests across all internal packages and commands
+- ✅ Unit tests across all internal packages and commands (~85% coverage)
 - ✅ Command-layer tests (cobra in-memory execution)
-- ✅ Benchmark tests (parser, validator)
+- ✅ Benchmark tests (parser, formatter, validator, xpath)
 - 🔄 Golden tests (planned)
 - 🔄 Fuzz tests (planned)
 
@@ -144,4 +145,4 @@ Planned, not started:
 
 ---
 
-*For questions or support, visit [https://github.com/xmlx/xmlx](https://github.com/xmlx/xmlx)*
+*For questions or support, visit [https://github.com/sobhit-singh/xmlx](https://github.com/sobhit-singh/xmlx)*

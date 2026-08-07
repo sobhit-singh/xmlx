@@ -16,9 +16,9 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/sobhit-singh/xmlx/cmd/xmlx/commands"
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
-	"github.com/xmlx/xmlx/cmd/xmlx/commands"
 )
 
 const (

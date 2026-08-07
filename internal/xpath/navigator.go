@@ -5,7 +5,7 @@ import (
 	"strings"
 
 	"github.com/antchfx/xpath"
-	"github.com/xmlx/xmlx/pkg/models"
+	"github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // slot identifies which kind of node the navigator is positioned on.

@@ -25,7 +25,7 @@ This guide provides information for developers who want to contribute to or exte
 ### Clone and Setup
 
 ```bash
-git clone https://github.com/xmlx/xmlx.git
+git clone https://github.com/sobhit-singh/xmlx.git
 cd xmlx
 
 # Verify setup
@@ -156,8 +156,8 @@ import (
     "github.com/spf13/cobra"
     
     // Project packages
-    "github.com/xmlx/xmlx/internal/errors"
-    "github.com/xmlx/xmlx/pkg/models"
+    "github.com/sobhit-singh/xmlx/internal/errors"
+    "github.com/sobhit-singh/xmlx/pkg/models"
 )
 
 // Types
@@ -556,8 +556,8 @@ golangci-lint run --fix ./...
 
 ## Getting Help
 
-- 💬 [GitHub Discussions](https://github.com/xmlx/xmlx/discussions)
-- 🐛 [GitHub Issues](https://github.com/xmlx/xmlx/issues)
+- 💬 [GitHub Discussions](https://github.com/sobhit-singh/xmlx/discussions)
+- 🐛 [GitHub Issues](https://github.com/sobhit-singh/xmlx/issues)
 - 📖 [Documentation](../docs/)
 
 ---
