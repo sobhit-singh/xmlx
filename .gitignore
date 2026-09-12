@@ -54,6 +54,7 @@ testdata/output/
 .gemini/
 .copilot/
 .cortexkit/
+.depwire/
 
 # Miscellaneous
 *.bak

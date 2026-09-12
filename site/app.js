@@ -6,7 +6,7 @@
   /* ---------- hero typing animation ---------- */
 
   var script = [
-    { text: "xmlx --version", out: "xmlx 0.3.1 (go1.22)" },
+    { text: "xmlx --version", out: "xmlx 0.4.0 (go1.22)" },
     { text: "xmlx validate --strict --dtd schema.dtd invoice.xml", out: "\u2714 invoice.xml valid \u2014 5 rules checked" },
     { text: "xmlx xpath -e '//line[price > 100]/name' invoice.xml", out: "Quantum Drone X" },
     { text: "xmlx tui --diff old.xml new.xml", out: "press q to quit" }

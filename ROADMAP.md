@@ -45,6 +45,17 @@ honest: items are only marked done when the code and tests exist.
 - [x] Interactive diff viewer (`tui --diff a.xml b.xml`, reuses `internal/diff`)
 - [x] File browser (open files from within the TUI, `o` key)
 
+## v0.4.0 — Streaming Foundation (Shipped 2026-09-12)
+
+- [x] Streaming record extraction: `parser.Records(r, "/log/event")` — bounded
+  memory, namespace-aware, legacy-charset-aware (internal API; no CLI command yet)
+- [x] Parser: single-quoted XML declaration attributes; per-element text
+  builders (O(n²) concat removed); lazy map allocation
+- [x] `--no-color` honored by every ux-styled output path
+- [x] CI matrix (ubuntu + windows), race on Linux, coverage artifact;
+  gofmt/vet via golangci-lint
+- [x] Docs + site synced (architecture, roadmap, summary, version badge)
+
 ## Phase 4: Enterprise Features (Planned — v0.4.0+)
 
 ### Validation
@@ -73,7 +84,7 @@ honest: items are only marked done when the code and tests exist.
 
 ### Current (Q3 2026)
 
-1. Release automation polish (release notes, checksums)
+1. Wire `RecordStream` into a CLI command (bounded-memory extraction)
 2. Coverage to 90%
 3. Phase 4 planning (validation rules, SOAP/WSDL, HTTP API)
 
@@ -90,4 +101,4 @@ honest: items are only marked done when the code and tests exist.
 
 ---
 
-*Last updated: 2026-08-07*
+*Last updated: 2026-09-12*

@@ -25,10 +25,8 @@ xmlx is built with a modular, layered architecture designed for extensibility an
              │
 ┌────────────┴────────────────────────┐
 │  Core Services Layer                │
-│  ├─ Logging                         │
-│  ├─ Error Handling                  │
 │  ├─ Models                          │
-│  └─ Extensions                      │
+│  └─ Error Handling                  │
 └─────────────────────────────────────┘
 ```
 
@@ -46,9 +44,15 @@ Private packages not exposed to external consumers.
 #### parser
 Handles XML parsing operations.
 
-- `Parser` interface - Extensible parsing abstraction
-- `DefaultParser` - Standard XML parsing using encoding/xml
+- `DefaultParser` - Standard XML parsing using encoding/xml (DOM)
 - `ParseFile`, `ParseString`, `Parse` methods
+- `Records(r, selector)` / `RecordStream` - streaming iteration over repeating
+  elements (e.g. `/log/event`) with memory bounded by the largest record plus
+  its ancestor chain, not document size. Namespace-aware: inherited xmlns
+  declarations are merged onto record roots so records serialize standalone.
+  Uses the shared decoder factory, so legacy charsets work in streaming too.
+- `NewDecoder` - shared decoder factory with legacy charset support
+  (ISO-8859-1 etc. via golang.org/x/text)
 
 #### formatter
 Handles XML formatting and minification.
@@ -99,10 +103,8 @@ Renders results in various formats.
 #### errors
 Error handling and reporting.
 
-- `XMLError` - Typed errors with context
+- `XMLError` - Typed errors with context (`WithContext`)
 - `ErrorCode` enum - Standardized error codes
-- Location information (line, column)
-- Suggestions and context
 
 ### pkg/
 Public packages available to extensions and consumers.
@@ -134,16 +136,19 @@ func NewFormatCommand() *cobra.Command {
 ### Interface-based Design
 
 ```go
-// Parser is an interface, not concrete
-type Parser interface {
-    Parse(r io.Reader) (*XMLDocument, error)
-    ParseString(s string) (*XMLDocument, error)
-    ParseFile(path string) (*XMLDocument, error)
-}
+// Parsing is a concrete DefaultParser; streaming is a separate API.
+p := parser.NewDefaultParser()
+doc, err := p.ParseFile("input.xml")
 
-// Implementations can be swapped
-var p Parser = NewDefaultParser()
-// Or in future: NewStreamingParser(), NewCachingParser()
+// For large documents, stream matching records instead of building a DOM.
+rs, err := parser.Records(file, "/log/event")
+for {
+    rec, err := rs.Next()
+    if err == io.EOF {
+        break
+    }
+    // rec is a self-contained *models.Element
+}
 ```
 
 ### Streaming Architecture
@@ -317,18 +322,12 @@ viper.SetDefault("indent", 2)
 viper.BindPFlag("indent", cmd.Flags().Lookup("indent"))
 ```
 
-## Logging Strategy
+## Diagnostics
 
-### Log Levels
-
-- **Debug**: Development information
-- **Info**: General operational messages
-- **Warn**: Warning conditions
-- **Error**: Error conditions
-
-### Log Output
-
-All logs go to `stderr` by default, preserving `stdout` for data.
+Commands write progress and summaries to `stderr` (`helpers.summaryf`/`okf`,
+styled via `internal/ux`), keeping `stdout` for data. There is no log
+framework — `pkg/logger` was removed in v0.3.1 as dead code. The root
+command exposes `--debug`, `--quiet`, and `--log-level` flags.
 
 ## Deployment
 

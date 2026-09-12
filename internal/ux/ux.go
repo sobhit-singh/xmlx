@@ -11,8 +11,21 @@ import (
 	"github.com/mattn/go-isatty"
 )
 
+// noColorOverride mirrors the CLI --no-color flag so every ux-styled output
+// path honors it, not only paths that check the flag themselves.
+var noColorOverride bool
+
+// SetNoColor forces Enabled to report false while v is true, and restores
+// normal environment/TTY detection when v is false.
+func SetNoColor(v bool) {
+	noColorOverride = v
+}
+
 // Enabled reports whether ANSI colors should be emitted on stdout.
 func Enabled() bool {
+	if noColorOverride {
+		return false
+	}
 	if os.Getenv("NO_COLOR") != "" {
 		return false
 	}

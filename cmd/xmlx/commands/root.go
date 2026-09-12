@@ -54,6 +54,12 @@ Examples:
 	root.PersistentFlags().BoolVar(&globalFlags.Verbose, "verbose", false, "Enable verbose output")
 	root.PersistentFlags().BoolVar(&globalFlags.Quiet, "quiet", false, "Suppress non-error output")
 	root.PersistentFlags().BoolVar(&globalFlags.NoColor, "no-color", false, "Disable colored output")
+
+	// Mirror --no-color into the ux package so ux-styled output (summaries,
+	// tree, inspect, stats, help) honors the flag, not just render previews.
+	root.PersistentPreRun = func(_ *cobra.Command, _ []string) {
+		ux.SetNoColor(globalFlags.NoColor)
+	}
 	root.PersistentFlags().BoolVar(&globalFlags.JSONOut, "json", false, "Output as JSON")
 	root.PersistentFlags().BoolVar(&globalFlags.Debug, "debug", false, "Enable debug output")
 

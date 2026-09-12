@@ -15,9 +15,6 @@ cat data.xml | xmlx format | xmlx validate
 
 # Query with full XPath 1.0
 xmlx xpath "//employee[@id='1']/name/text()" data.xml
-
-# Semantic diff that ignores formatting
-xmlx diff release.xml rc.xml
 ```
 
 ## Features
@@ -52,9 +49,7 @@ go install github.com/sobhit-singh/xmlx/cmd/xmlx@latest
 
 ### Without Go
 
-Releases are fully automatic — pushing to `master` publishes binaries for **6 platforms**
-(linux/darwin/windows × amd64/arm64) with per-platform archives, SHA256 checksums, and
-auto-generated patch notes. No build steps, no tagging. See [docs/RELEASING.md](docs/RELEASING.md).
+Releases are fully automatic — pushing to `master` publishes binaries for **6 platforms** (linux/darwin/windows × amd64/arm64) with per-platform archives, SHA256 checksums, and auto-generated patch notes. No build steps, no tagging. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ```bash
 # Linux (x86_64)
@@ -67,6 +62,7 @@ tar -xzf xmlx.tar.gz && sudo mv xmlx-linux-amd64/xmlx /usr/local/bin/xmlx
 | Linux x86_64 / arm64 | `xmlx-linux-amd64.tar.gz` / `xmlx-linux-arm64.tar.gz` |
 | macOS Intel / Apple Silicon | `xmlx-darwin-amd64.tar.gz` / `xmlx-darwin-arm64.tar.gz` |
 | Windows 64-bit / ARM | `xmlx-windows-amd64.zip` / `xmlx-windows-arm64.zip` |
+```
 
 ## Quick Start
 
@@ -142,8 +138,7 @@ xmlx diff --format json file1.xml file2.xml
 xmlx diff --ignore-whitespace --ignore-comments file1.xml file2.xml
 ```
 
-Diffs are semantic: attribute order, indentation, and whitespace-only text are
-normalized before comparison, so formatting changes never produce output.
+Diffs are semantic: attribute order, indentation, and whitespace-only text are normalized before comparison, so formatting changes never produce output.
 
 ### Convert
 
@@ -154,9 +149,7 @@ xmlx convert csv catalog.xml           # XML -> CSV (records = root children)
 xmlx convert xml data.json             # JSON -> XML round-trip
 ```
 
-The JSON mapping follows the standard XML-JSON convention: attributes become
-`@name` keys, element text becomes `#text`, and repeated child elements become
-arrays.
+The JSON mapping follows the standard XML-JSON convention: attributes become `@name` keys, element text becomes `#text`, and repeated child elements become arrays.
 
 ### Extract, split, merge, clean
 
@@ -195,9 +188,7 @@ xmlx tui data.xml                     # explore with vim keys (j/k, h/l, / for X
 | `tui` | Interactive tree explorer with live XPath bar |
 | `version` | Print version information |
 
-Every command's flags and options are documented in the
-[CLI Reference](docs/CLI_REFERENCE.md) — which is generated from the
-command definitions themselves (`make docs`), so it never goes stale.
+Every command's flags and options are documented in the [CLI Reference](docs/CLI_REFERENCE.md) — which is generated from the command definitions themselves (`make docs`), so it never goes stale.
 
 ## Documentation
 
@@ -209,6 +200,13 @@ command definitions themselves (`make docs`), so it never goes stale.
 - [Changelog](CHANGELOG.md) — full release history
 
 ## Changelog
+
+### v0.4.0 — 2026-09-12
+
+- Streaming record extraction: `parser.Records(r, "/log/event")` — bounded-memory iteration over repeating elements (namespace- and charset-aware)
+- Parser: single-quoted declaration attributes, per-element text builders, lazy allocation
+- `--no-color` honored by every ux-styled output path
+- CI: ubuntu + windows matrix with race on Linux; coverage artifact
 
 ### v0.3.1 — 2026-08-07
 
@@ -245,8 +243,7 @@ make bench        # run benchmarks
 make ci           # fmt + lint + test-race + cover
 ```
 
-The local CI-equivalent gate: `gofmt -s -l .` must be empty, `go vet ./...`
-and `go test ./...` must pass.
+The local CI-equivalent gate: `gofmt -s -l .` must be empty, `go vet ./...` and `go test ./...` must pass.
 
 ## Architecture
 
@@ -271,11 +268,10 @@ internal/
 ├── serializer/           # DOM -> XML serialization
 ├── tui/                  # interactive BubbleTea explorer
 ├── output/               # table and JSON renderers
+├── ux/                   # shared TTY-aware ANSI styling helpers
 └── errors/               # typed error taxonomy
 pkg/
 ├── models/               # public data model (Element, XMLDocument, XMLStats)
-├── logger/               # slog wrapper
-└── extensions/           # plugin registry
 ```
 
 Design notes:
@@ -288,36 +284,27 @@ Design notes:
 
 **Why xmlx instead of xmllint?**
 
-`xmllint` is the classic choice; `xmlx` is a single cross-platform binary with
-a consistent command surface (no libxml2 runtime, no `--htmlout`-style
-surprises), JSON output, and a `jq`-like philosophy.
+`xmllint` is the classic choice; `xmlx` is a single cross-platform binary with a consistent command surface (no libxml2 runtime, no `--htmlout`-style surprises), JSON output, and a `jq`-like philosophy.
 
 **Does xmlx handle large files?**
 
-The core pipeline commands (`format`, `minify`, `validate`, `stats`) are
-streaming and memory-efficient. `xpath`, `search`, `tree`, and `diff` build
-an in-memory DOM, which is the right trade for query-style workloads.
+The core pipeline commands (`format`, `minify`, `validate`, `stats`) are streaming and memory-efficient. `xpath`, `search`, `tree`, and `diff` build an in-memory DOM, which is the right trade for query-style workloads.
 
 **Can I validate against schemas?**
 
-DTD validation is built in (`validate --strict`, `validate --dtd`). XSD and
-RelaxNG are not supported — no mature pure-Go implementation exists, and
-binding libxml2 would break the single-binary promise.
+DTD validation is built in (`validate --strict`, `validate --dtd`). XSD and RelaxNG are not supported — no mature pure-Go implementation exists, and binding libxml2 would break the single-binary promise.
 
 **Can I use xmlx with legacy encodings?**
 
-Yes — ISO-8859-1 and other single-byte charsets declared in the XML
-declaration are decoded automatically.
+Yes — ISO-8859-1 and other single-byte charsets declared in the XML declaration are decoded automatically.
 
 **Can I extend xmlx?**
 
-The command surface is closed — new commands are added to `cmd/xmlx/commands/` and
-registered in `root.go`.
+The command surface is closed — new commands are added to `cmd/xmlx/commands/` and registered in `root.go`.
 
 ## Contributing
 
-Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for
-guidelines, and the [Roadmap](ROADMAP.md) for what's planned.
+Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, and the [Roadmap](ROADMAP.md) for what's planned.
 
 ## License
 
@@ -326,3 +313,7 @@ MIT — see [LICENSE](LICENSE).
 ---
 
 Inspired by `jq`: a focused, powerful tool that does one thing well.
+
+…
+
+…

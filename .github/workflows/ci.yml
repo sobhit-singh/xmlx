@@ -8,32 +8,30 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [ubuntu-latest, windows-latest]
         go-version: [1.22]
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Go
-        uses: actions/setup-go@v4
+      - uses: actions/setup-go@v5
         with:
           go-version: ${{ matrix.go-version }}
-      - name: Cache Go modules
-        uses: actions/cache@v4
-        with:
-          path: |-
-            ~/.cache/go-build
-            ${{ env.GOMODCACHE }}
-          key: ${{ runner.os }}-go-${{ matrix.go-version }}-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-${{ matrix.go-version }}-
-      - name: Install tools
-        run: |
-          go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest || true
-      - name: Run gofmt (check)
-        run: |
-          test -z "$(gofmt -s -l .)" || (echo "Run 'gofmt -s -w .'" && exit 1)
-      - name: Run go vet
-        run: go vet ./...
+          cache: true
       - name: Run tests
-        run: go test ./...
+        run: |
+          if [[ "${{ runner.os }}" == "Linux" ]]; then
+            go test -race ./...
+          else
+            go test ./...
+          fi
+      - name: Generate coverage profile
+        if: matrix.os == 'ubuntu-latest'
+        run: go test ./... -coverprofile=coverage.out
+      - name: Upload coverage artifact
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ runner.os }}
+          path: coverage.out

@@ -19,7 +19,16 @@ func NewDefaultParser() *DefaultParser {
 	return &DefaultParser{}
 }
 
-var xmlDeclAttrRe = regexp.MustCompile(`(\w+)\s*=\s*"([^"]*)"`)
+var xmlDeclAttrRe = regexp.MustCompile(`(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)')`)
+
+// declAttrValue returns a declaration pseudo-attribute value regardless of
+// whether it was single- or double-quoted.
+func declAttrValue(m []string) string {
+	if m[3] != "" {
+		return m[3]
+	}
+	return m[2]
+}
 
 // Parse reads and parses XML from an io.Reader
 func (p *DefaultParser) Parse(r io.Reader) (*models.XMLDocument, error) {
@@ -31,6 +40,7 @@ func (p *DefaultParser) Parse(r io.Reader) (*models.XMLDocument, error) {
 	}
 
 	var current *models.Element
+	var texts []*strings.Builder // per-open-element text accumulation
 
 	for {
 		token, err := decoder.Token()
@@ -63,8 +73,6 @@ func (p *DefaultParser) Parse(r io.Reader) (*models.XMLDocument, error) {
 			elem := &models.Element{
 				Name:         t.Name.Local,
 				NamespaceURI: t.Name.Space,
-				Attributes:   make(map[string]string),
-				Children:     make([]*models.Element, 0),
 				Parent:       current,
 			}
 
@@ -80,6 +88,9 @@ func (p *DefaultParser) Parse(r io.Reader) (*models.XMLDocument, error) {
 					elem.Namespaces[prefix] = attr.Value
 					continue
 				}
+				if elem.Attributes == nil {
+					elem.Attributes = make(map[string]string, len(t.Attr))
+				}
 				elem.Attributes[attr.Name.Local] = attr.Value
 			}
 			elem.Prefix = resolvePrefix(elem, t.Name.Space)
@@ -92,16 +103,18 @@ func (p *DefaultParser) Parse(r io.Reader) (*models.XMLDocument, error) {
 				doc.Root = elem
 			}
 			current = elem
+			texts = append(texts, new(strings.Builder))
 
 		case xml.EndElement:
 			if current != nil {
+				current.Text = texts[len(texts)-1].String()
+				texts = texts[:len(texts)-1]
 				current = current.Parent
 			}
 
 		case xml.CharData:
-			text := string(t)
-			if current != nil && strings.TrimSpace(text) != "" {
-				current.Text += text
+			if current != nil && strings.TrimSpace(string(t)) != "" {
+				texts[len(texts)-1].WriteString(string(t))
 			}
 		}
 	}
@@ -130,7 +143,7 @@ func resolvePrefix(e *models.Element, uri string) string {
 func DeclEncoding(decl string) string {
 	for _, m := range xmlDeclAttrRe.FindAllStringSubmatch(decl, -1) {
 		if m[1] == "encoding" {
-			return m[2]
+			return declAttrValue(m)
 		}
 	}
 	return ""
@@ -142,11 +155,11 @@ func parseDeclaration(value string, doc *models.XMLDocument) {
 	for _, m := range xmlDeclAttrRe.FindAllStringSubmatch(value, -1) {
 		switch m[1] {
 		case "version":
-			doc.Version = m[2]
+			doc.Version = declAttrValue(m)
 		case "encoding":
-			doc.Encoding = m[2]
+			doc.Encoding = declAttrValue(m)
 		case "standalone":
-			doc.Standalone = strings.EqualFold(m[2], "yes")
+			doc.Standalone = strings.EqualFold(declAttrValue(m), "yes")
 		}
 	}
 }

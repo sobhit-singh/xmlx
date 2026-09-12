@@ -2,10 +2,11 @@
 
 This document provides a high-level overview of the xmlx project structure and completion status.
 
-## Project Status: v0.2.0 ✅
+## Project Status: v0.4.0 ✅
 
-All nine commands are implemented and tested. XPath 1.0 evaluation is backed
-by `antchfx/xpath`, diffing is canonical/formatting-insensitive, and search
+All commands through v0.3.1 are implemented and tested; v0.4.0 adds streaming
+record extraction (`parser.Records`). XPath 1.0 evaluation is backed by
+`antchfx/xpath`, diffing is canonical/formatting-insensitive, and search
 supports regex, case control, and recursive directory traversal.
 
 ## Directory Structure
@@ -25,6 +26,12 @@ xmlx/
 │       ├── search.go                  # Search command
 │       ├── diff.go                    # Diff command
 │       ├── inspect.go                 # Inspect command
+│       ├── convert.go                 # Convert command
+│       ├── extract.go                 # Extract command
+│       ├── split.go                   # Split command
+│       ├── merge.go                   # Merge command
+│       ├── clean.go                   # Clean command
+│       ├── tui.go                     # Interactive TUI
 │       ├── version.go                 # Version command
 │       ├── helpers.go                 # Shared helpers
 │       └── *_test.go                  # Command-layer tests
@@ -69,6 +76,12 @@ xmlx/
 | `search` | ✅ Complete | Case-insensitive default, `--case-sensitive`, `--regex`, recursive + globs |
 | `diff` | ✅ Complete | Canonical semantic diff; unified, side-by-side, json |
 | `inspect` | ✅ Complete | Document overview (root, children, nodes, depth) |
+| `convert` | ✅ Complete | XML→JSON/YAML/CSV, JSON→XML round-trip |
+| `extract` | ✅ Complete | XPath matches into a new document |
+| `split` | ✅ Complete | Chunk children into N files (`--chunks`/`--max`) |
+| `merge` | ✅ Complete | Combine files under the first root |
+| `clean` | ✅ Complete | Remove empties, sort attrs, trim text |
+| `tui` | ✅ Complete | BubbleTea explorer: tree, XPath bar, inspector, diff viewer |
 | `version` | ✅ Complete | Uses ldflags-injected version |
 
 ## Infrastructure
@@ -77,12 +90,12 @@ xmlx/
 |-----------|--------|
 | CLI Framework (Cobra) | ✅ Complete |
 | Error Handling | ✅ Complete (100% covered) |
-| Logging (slog) | ✅ Complete (100% covered) |
+| Diagnostics | ✅ stderr summaries via `internal/ux` (no log framework) |
 | Output Rendering | ✅ Complete (98% covered) |
-| Plugin System | ✅ Complete (88% covered) |
+| Extension Surface | ✅ Closed — `internal/` + `pkg/models` only |
 | Test Framework | ✅ Complete |
 | CI/CD Pipeline | ✅ Complete |
-| Documentation | ✅ Accurate as of v0.2.0 |
+| Documentation | ✅ Accurate as of v0.4.0 |
 
 ## Code Quality
 
@@ -103,7 +116,6 @@ xmlx/
 | Diff | pmezard/go-difflib (Myers line diff) |
 | TTY detection | mattn/go-isatty |
 | Legacy charsets | golang.org/x/text (IANA charset decoding) |
-| Logging | slog (built-in) |
 | Output | go-pretty |
 | Testing | testify |
 

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-09-12
+
+### Added
+- Streaming record extraction: `parser.Records(r, "/log/event")` iterates
+  repeating elements with memory bounded by the largest record plus its
+  ancestor chain — namespace-aware (inherited xmlns merged onto record roots)
+  and charset-aware (shared decoder factory)
+- Parser: XML declaration pseudo-attributes accept single-quoted values
+- Parser: per-element text builders replace O(n²) string concatenation;
+  element maps allocated lazily
+- Shared `testdata/` fixtures wired into parser tests (namespaces, CDATA,
+  mixed content, complex nesting)
+
+### Fixed
+- `--no-color` now disables colored output from every ux-styled path
+  (summaries, tree, inspect, stats, help), not only render previews
+
+### Changed
+- CI: tests on ubuntu + windows (race detector on Linux), coverage artifact
+  uploaded; gofmt/vet enforced via golangci-lint (build.yml)
+- Docs synced: architecture, roadmap, project summary, AGENTS.md, site
+
 ## [0.3.1] - 2026-08-07
 
 ### Added
