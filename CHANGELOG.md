@@ -84,7 +84,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docs (README, CLI_REFERENCE, PROJECT_SUMMARY, ROADMAP, IMPLEMENTATION_COMPLETE) corrected to match the code; fabricated benchmark tables removed
 - Diff is semantic by default; `--ignore-formatting`/`--semantic` flags removed (behavior now default)
 
-## [0.1.0] - 2026-01-15
+## [0.1.0] - 2026-04-15
 
 ### Added
 - Initial release
